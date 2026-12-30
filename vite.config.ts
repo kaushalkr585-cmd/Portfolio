@@ -51,7 +51,13 @@ function publicAssets(baseUrl?: string): Plugin {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   return {
-    build: { copyPublicDir: false },
+    build: {
+      copyPublicDir: false,
+      // Cache React independently when a desktop app changes.
+      rolldownOptions: {
+        output: { codeSplitting: { groups: [{ name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ }] } },
+      },
+    },
     plugins: [react(), localApi(env), publicAssets(env.VITE_MUSIC_BASE_URL)],
   };
 });

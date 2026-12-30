@@ -167,6 +167,7 @@ button,
 a,
 [role='button'],
 .xp-clickable {
+  touch-action: manipulation;
   font-family: var(--xp-font);
   font-size: 11px;
   cursor: url('/xp/cursors/arrow.cur'), default;

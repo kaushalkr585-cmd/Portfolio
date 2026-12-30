@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { PORTFOLIO } from '../data/portfolio';
 import type { AppId } from '../types/os';
-import type { BellChatMsg } from './bellChat';
+import { requestBellReply, type BellChatMsg } from './bellChat';
 
 const greeting = `Meow! I'm Bell 🐾 Press Alt+B anytime to talk with me. Ask about ${PORTFOLIO.fullName.split(' ')[0]}'s projects, skills, or resume!`;
 
@@ -29,7 +29,6 @@ export function useBellConversation(openApp: (id: AppId, props?: Record<string, 
     if (blocked) return;
     setTyping(true);
     try {
-      const { requestBellReply } = await import('./bellChat');
       const reply = await requestBellReply([...messages, user], openApp);
       append({ sender: 'Bell', role: 'assistant', text: reply });
     } catch {

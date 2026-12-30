@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { MUSIC_TRACKS, ipodEngine, type MusicTrack } from '../lib/music';
+import { playbackContext } from '../lib/audioContext';
 
 type ViewKind = 'root' | 'music' | 'artists' | 'albums' | 'artist-songs' | 'album-songs' | 'songs' | 'settings' | 'about' | 'now';
 
@@ -20,12 +21,10 @@ interface ListItem {
 }
 
 /** Synthesizes the crisp mechanical Apple iPod click-wheel tick (zero external files). */
-let sharedClickCtx: AudioContext | null = null;
 function playWheelClick(enabled: boolean) {
   if (!enabled) return;
   try {
-    if (!sharedClickCtx) sharedClickCtx = new AudioContext();
-    const ctx = sharedClickCtx;
+    const ctx = playbackContext();
     if (ctx.state === 'suspended') void ctx.resume();
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
@@ -225,15 +224,19 @@ export const IPodClassic: React.FC = () => {
   const items = buildItems(top);
   const safeCursor = items.length > 0 ? Math.min(Math.max(0, top.cursor), items.length - 1) : 0;
   const highlighted = MUSIC_TRACKS.findIndex(track => track.id === items[safeCursor]?.id);
-  const candidate = highlighted >= 0 ? highlighted
-    : music.playing && !music.shuffle ? (music.trackIndex + 1) % MUSIC_TRACKS.length
-    : music.trackIndex;
-
+  const nearEnd = music.duration - music.elapsed <= 15;
   useEffect(() => {
-    // Skip songs passed over during a fast wheel scroll.
-    const timer = window.setTimeout(() => ipodEngine.prepare(candidate, 'metadata', true), 180);
-    return () => window.clearTimeout(timer);
-  }, [candidate]);
+    if (highlighted >= 0 && highlighted !== music.trackIndex) {
+      // Avoid starting a download for every song passed during wheel scrolling.
+      const timer = window.setTimeout(() => ipodEngine.prepare(highlighted, 'metadata', true), 220);
+      return () => window.clearTimeout(timer);
+    }
+    if (music.loading) return;
+    if (!music.playing) ipodEngine.prepare(music.trackIndex, 'auto', true);
+    else if (!music.shuffle && (music.repeat || music.trackIndex + 1 < MUSIC_TRACKS.length)) {
+      ipodEngine.prepare((music.trackIndex + 1) % MUSIC_TRACKS.length, nearEnd ? 'auto' : 'metadata', true);
+    }
+  }, [highlighted, music.trackIndex, music.loading, music.playing, music.shuffle, music.repeat, nearEnd]);
 
   useEffect(() => {
     activeItemRef.current?.scrollIntoView({ block: 'nearest' });
@@ -643,6 +646,11 @@ export const IPodClassic: React.FC = () => {
                     <div
                       key={item.id}
                       ref={active ? activeItemRef : undefined}
+                      onPointerDown={() => {
+                        if (item.isPlaying !== undefined) {
+                          ipodEngine.prepare(MUSIC_TRACKS.findIndex(track => track.id === item.id), 'auto', true);
+                        }
+                      }}
                       onMouseEnter={() => {
                         if (item.isPlaying !== undefined) setCursor(i);
                       }}

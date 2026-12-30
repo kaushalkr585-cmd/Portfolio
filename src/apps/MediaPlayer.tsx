@@ -53,6 +53,7 @@ export function MediaPlayer({ systemVolume, initialId }: { systemVolume: number;
   const player = useRef<HTMLDivElement>(null);
   const [targetTrack, setTargetTrack] = useState<number | null>(null);
   const track = MUSIC_TRACKS[audio.trackIndex];
+  const nearEnd = audio.duration - audio.elapsed <= 15;
   const playing = state.playing || state.loading;
   const status = state.loading ? 'Opening…' : state.playing ? 'Playing' : state.elapsed ? 'Paused' : 'Stopped';
   const visibleTracks = MUSIC_TRACKS.map((entry, index) => ({ entry, index })).filter(({entry}) =>
@@ -69,16 +70,16 @@ export function MediaPlayer({ systemVolume, initialId }: { systemVolume: number;
     }
     if (list && targetTrack !== null && targetTrack !== audio.trackIndex) {
       // Ignore rows passed over while scrolling the library.
-      const timer = window.setTimeout(() => mediaPlayerEngine.prepare(targetTrack), 180);
+      const timer = window.setTimeout(() => mediaPlayerEngine.prepare(targetTrack), 220);
       return () => window.clearTimeout(timer);
     }
     if (audio.loading) return;
     if (!audio.playing) {
       mediaPlayerEngine.prepare(audio.trackIndex, 'auto');
     } else if (!audio.shuffle && (audio.repeat || audio.trackIndex + 1 < MUSIC_TRACKS.length)) {
-      mediaPlayerEngine.prepare((audio.trackIndex + 1) % MUSIC_TRACKS.length);
+      mediaPlayerEngine.prepare((audio.trackIndex + 1) % MUSIC_TRACKS.length, nearEnd ? 'auto' : 'metadata');
     }
-  }, [video, list, targetTrack, audio.trackIndex, audio.loading, audio.playing, audio.shuffle, audio.repeat]);
+  }, [video, list, targetTrack, audio.trackIndex, audio.loading, audio.playing, audio.shuffle, audio.repeat, nearEnd]);
   useEffect(() => {
     const update = () => setExpanded(document.fullscreenElement === player.current);
     document.addEventListener('fullscreenchange', update);
@@ -110,7 +111,9 @@ export function MediaPlayer({ systemVolume, initialId }: { systemVolume: number;
     }}>
       <div className="wmp-source">
         {(['Iron Man', 'Music Videos', 'Music'] as const).map(name => (
-          <button key={name} aria-pressed={source === name} onClick={() => {
+          <button key={name} aria-pressed={source === name}
+            onPointerDown={() => { if (video && name === 'Music') mediaPlayerEngine.prepare(audio.trackIndex, 'auto'); }}
+            onClick={() => {
             setTargetTrack(null);
             if (name !== 'Music') mediaPlayerEngine.pause();
             setSource(name);
@@ -161,6 +164,7 @@ export function MediaPlayer({ systemVolume, initialId }: { systemVolume: number;
           <div className="wmp-songs">
             {visibleTracks.map(({ entry, index }) => (
               <button key={entry.id} aria-current={audio.trackIndex === index} title={entry.title + ' — ' + entry.album}
+                onPointerDown={() => mediaPlayerEngine.prepare(index, 'auto')}
                 onMouseEnter={() => setTargetTrack(index)} onMouseLeave={() => setTargetTrack(null)}
                 onFocus={() => setTargetTrack(index)} onBlur={() => setTargetTrack(null)}
                 onClick={() => { setTargetTrack(null); mediaPlayerEngine.selectTrack(index); }}>

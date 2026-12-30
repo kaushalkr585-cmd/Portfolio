@@ -16,10 +16,11 @@ test('iPod prepares one song and keeps playback independent of Media Player', as
     async play() { this.paused = false; this.dispatchEvent(new Event('playing')); }
     pause() { this.paused = true; this.dispatchEvent(new Event('pause')); }
   }
-  let suspend = false;
+  let output;
   let wake;
   class MockContext {
-    state = suspend ? 'suspended' : 'running';
+    state = 'running';
+    constructor() { output = this; }
     resume() {
       return new Promise(resolve => {
         wake = () => { this.state = 'running'; resolve(); };
@@ -45,6 +46,7 @@ test('iPod prepares one song and keeps playback independent of Media Player', as
   assert.equal(elements[0].src, '');
   ipod.selectTrack(2);
   assert.equal(elements.length, 2);
+  assert.equal(elements[1].preload, 'auto');
   assert.equal(elements[1].paused, false);
   assert.equal(player.state.trackIndex, 0);
   assert.equal(player.state.playing, false);
@@ -53,13 +55,15 @@ test('iPod prepares one song and keeps playback independent of Media Player', as
   ipod.toggleRepeat();
   ipod.setVolume(20, false);
   ipod.seek(42);
-  suspend = true;
+  const firstOutput = output;
+  output.state = 'suspended';
   player.prepare(0);
   player.prepare(0, 'auto');
   assert.equal(elements.length, 3);
   assert.equal(elements[2].preload, 'auto');
   assert.equal(elements[2].paused, true);
   const starting = player.play();
+  assert.equal(output, firstOutput);
   // The prepared track starts within the click, even before Web Audio resumes.
   assert.equal(elements.length, 3);
   assert.equal(elements[2].paused, false);

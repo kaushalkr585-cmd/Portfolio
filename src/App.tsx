@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { BUDDIES } from './data/buddies';
 import { APP_REGISTRY, INITIAL_DESKTOP_ICONS } from './data/apps';
 import { INITIAL_RECYCLE_ITEMS, PORTFOLIO } from './data/portfolio';
@@ -50,15 +50,15 @@ import { RunDialog } from './apps/RunDialog';
 import { SystemProperties } from './apps/SystemProperties';
 import { WinverDialog } from './apps/WinverDialog';
 
-const Paint = React.lazy(() => import('./apps/Paint').then(module => ({ default: module.Paint })));
-const SearchCompanion = React.lazy(() => import('./apps/SearchCompanion').then(module => ({ default: module.SearchCompanion })));
-const TaskManager = React.lazy(() => import('./apps/TaskManager').then(module => ({ default: module.TaskManager })));
-const AppProperties = React.lazy(() => import('./apps/AppProperties').then(module => ({ default: module.AppProperties })));
-const BellQuickChat = React.lazy(() => import('./components/BellQuickChat').then(module => ({ default: module.BellQuickChat })));
-const ImageViewer = React.lazy(() => import('./apps/ImageViewer').then(module => ({ default: module.ImageViewer })));
-const LiveMessengerChat = React.lazy(() => import('./apps/LiveMessenger').then(module => ({ default: module.LiveMessengerChat })));
-const LiveMessengerList = React.lazy(() => import('./apps/LiveMessenger').then(module => ({ default: module.LiveMessengerList })));
-const MediaPlayer = React.lazy(() => import('./apps/MediaPlayer').then(module => ({ default: module.MediaPlayer })));
+// Ship the window interfaces with the desktop. Content still loads on demand.
+import { Paint } from './apps/Paint';
+import { SearchCompanion } from './apps/SearchCompanion';
+import { TaskManager } from './apps/TaskManager';
+import { AppProperties } from './apps/AppProperties';
+import { BellQuickChat } from './components/BellQuickChat';
+import { ImageViewer } from './apps/ImageViewer';
+import { LiveMessengerChat, LiveMessengerList } from './apps/LiveMessenger';
+import { MediaPlayer } from './apps/MediaPlayer';
 
 const SETTINGS_KEY = 'portfolio_xp_settings_v1';
 const ICONS_KEY = 'portfolio_xp_icons_v2';
@@ -211,6 +211,22 @@ export default function App() {
   }, [settings]);
 
   useEffect(() => {
+    if (settings.muted || settings.volume === 0) return;
+    if (power === 'boot' || power === 'login') xpSound.prepare(resumeUser ? 'desktop' : 'login');
+    if (power === 'logging-on' || power === 'desktop') xpSound.prepare('desktop');
+  }, [power, resumeUser, settings.muted, settings.volume]);
+
+  useEffect(() => {
+    const activate = () => xpSound.unlock();
+    window.addEventListener('pointerdown', activate, { capture: true, once: true });
+    window.addEventListener('keydown', activate, { capture: true, once: true });
+    return () => {
+      window.removeEventListener('pointerdown', activate, true);
+      window.removeEventListener('keydown', activate, true);
+    };
+  }, []);
+
+  useEffect(() => {
     try {
       localStorage.setItem(ICONS_KEY, JSON.stringify(storedIcons));
     } catch {
@@ -268,6 +284,7 @@ export default function App() {
   const openApp = useCallback((appId: AppId, props?: Record<string, unknown>) => {
     const def = APP_REGISTRY[appId];
     if (!def) return;
+    if (appId === 'ipod') ipodEngine.prepare(ipodEngine.state.trackIndex, 'auto', true);
     setStartMenuOpen(false);
     setVolumeOpen(false);
     setCtxMenu(null);
@@ -996,25 +1013,21 @@ export default function App() {
       case 'app-properties': {
         const targetAppId = (win.props?.targetAppId as AppId | undefined) ?? 'projects';
         return (
-          <React.Suspense fallback={<div role="status">Loading properties…</div>}>
-            <AppProperties
-              targetAppId={targetAppId}
-              recycleCount={recycleItems.length}
-              isPinned={pinnedAppIds.includes(targetAppId)}
-              onTogglePin={togglePinApp}
-              onOpenApp={(id) => openApp(id)}
-              onEmptyRecycleBin={() => setRecycleItems([])}
-              onClose={() => closeWindow(win.id)}
-            />
-          </React.Suspense>
+          <AppProperties
+            targetAppId={targetAppId}
+            recycleCount={recycleItems.length}
+            isPinned={pinnedAppIds.includes(targetAppId)}
+            onTogglePin={togglePinApp}
+            onOpenApp={(id) => openApp(id)}
+            onEmptyRecycleBin={() => setRecycleItems([])}
+            onClose={() => closeWindow(win.id)}
+          />
         );
       }
       case 'winver':
         return <WinverDialog onClose={() => closeWindow(win.id)} />;
-      case 'media-player': return <React.Suspense fallback={<div role="status">Opening Media Player…</div>}>
-        <MediaPlayer key={String(win.props?.playRequest ?? '')} initialId={win.props?.videoId as string | undefined}
-          systemVolume={settings.muted ? 0 : settings.volume} />
-      </React.Suspense>;
+      case 'media-player': return <MediaPlayer key={String(win.props?.playRequest ?? '')}
+        initialId={win.props?.videoId as string | undefined} systemVolume={settings.muted ? 0 : settings.volume} />;
       case 'ipod': return <IPodClassic />;
       case 'image-viewer':
         return (
@@ -1043,9 +1056,7 @@ export default function App() {
           />
         );
       case 'task-manager': return <TaskManager onNew={() => openApp('run')} onExit={() => closeWindow(win.id)} onMinimize={() => minimizeWindow(win.id)} windows={windows} onFocus={focusWindow} onCloseWin={closeWindow} />;
-      case 'search': return <React.Suspense fallback={<div role="status">Opening Search…</div>}>
-        <SearchCompanion recycleItems={recycleItems} onOpenApp={openApp} onClose={() => closeWindow(win.id)} />
-      </React.Suspense>;
+      case 'search': return <SearchCompanion recycleItems={recycleItems} onOpenApp={openApp} onClose={() => closeWindow(win.id)} />;
       case 'run': return <RunDialog onOpenApp={openApp} onPower={transitionPower} onClose={() => closeWindow(win.id)} />;
       case 'help': return <HelpCenter onOpenApp={openApp} />;
       default: return null;
@@ -1172,7 +1183,7 @@ export default function App() {
             onMove={(x, y) => setWindows((prev) => prev.map((w) => (w.id === win.id ? { ...w, x, y } : w)))}
             onResize={(rect) => setWindows((prev) => prev.map((w) => (w.id === win.id ? { ...w, ...rect } : w)))}
           >
-            <React.Suspense fallback={<div role="status">Opening {win.title}…</div>}>{renderAppBody(win)}</React.Suspense>
+            {renderAppBody(win)}
           </WindowFrame>
         ))}
       </main>
@@ -1211,7 +1222,6 @@ export default function App() {
 
       {/* Compact Bell Quick Chat Popup (Alt+B) */}
       {bellQuickOpen && (
-        <React.Suspense fallback={null}>
         <BellQuickChat
           bell={bell}
           onExpand={() => {
@@ -1220,7 +1230,6 @@ export default function App() {
           }}
           onClose={() => setBellQuickOpen(false)}
         />
-        </React.Suspense>
       )}
 
       {/* Taskbar */}

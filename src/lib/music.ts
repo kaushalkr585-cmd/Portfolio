@@ -1,4 +1,5 @@
 import { musicTracks } from './playlist';
+import { playbackContext } from './audioContext';
 export type { MusicTrack } from './playlist';
 
 export const MUSIC_TRACKS = musicTracks(import.meta.env.VITE_MUSIC_BASE_URL);
@@ -75,7 +76,7 @@ class MusicEngine {
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     if (connection?.saveData) return;
     if (this.prepared?.index === index && !this.prepared.audio.error) {
-      if (preload === 'auto') this.prepared.audio.preload = 'auto';
+      if (preload === 'auto' && this.prepared.audio.preload !== 'auto') this.prepared.audio.preload = 'auto';
       return;
     }
     this.discardPrepared();
@@ -120,6 +121,7 @@ class MusicEngine {
       if (this.prepared?.index !== index || this.prepared.audio.error) this.discardPrepared();
       const audio = this.prepared?.audio ?? this.createAudio(index);
       this.prepared = undefined;
+      audio.preload = 'auto';
       this.loadedUrl = url;
       this.events = new AbortController();
       const { signal } = this.events;
@@ -169,7 +171,7 @@ class MusicEngine {
     }
 
     if (!this.context) {
-      const ctx = new AudioContext();
+      const ctx = playbackContext();
       this.context = ctx;
       this.analyser = ctx.createAnalyser();
       this.analyser.fftSize = FFT_SIZE;
