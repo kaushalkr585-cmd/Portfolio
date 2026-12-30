@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { MUSIC_TRACKS, musicEngine } from '../lib/music';
+import { MUSIC_TRACKS, mediaPlayerEngine } from '../lib/music';
 import { Visualizer } from '../components/Visualizer';
 import { musicVideos, type VideoPlaylist } from '../data/videos';
 import { useYouTube } from './useYouTube';
@@ -35,7 +35,7 @@ function time(seconds: number) {
 }
 
 export function MediaPlayer({ systemVolume, initialId }: { systemVolume: number; initialId?: string }) {
-  const [audio, setAudio] = useState(musicEngine.state);
+  const [audio, setAudio] = useState(mediaPlayerEngine.state);
   const [source, setSource] = useState<VideoPlaylist | 'Music'>(() => {
     if (audio.playing || audio.loading) return 'Music';
     return musicVideos.some(clip => clip.id === initialId) ? 'Music Videos' : 'Iron Man';
@@ -43,7 +43,7 @@ export function MediaPlayer({ systemVolume, initialId }: { systemVolume: number;
   const video = source !== 'Music';
   const youtube = useYouTube(source, systemVolume, initialId);
   const { clips } = youtube;
-  const engine = video ? youtube : musicEngine;
+  const engine = video ? youtube : mediaPlayerEngine;
   const state = video ? youtube.state : audio;
   const [list, setList] = useState(false);
   const [query, setQuery] = useState('');
@@ -57,7 +57,7 @@ export function MediaPlayer({ systemVolume, initialId }: { systemVolume: number;
   const visibleTracks = MUSIC_TRACKS.map((entry, index) => ({ entry, index })).filter(({entry}) =>
     [entry.title, entry.album, entry.artist].some(value => value.toLowerCase().includes(query.toLowerCase().trim())));
 
-  useEffect(() => musicEngine.subscribe(snapshot => {
+  useEffect(() => mediaPlayerEngine.subscribe(snapshot => {
     setAudio(snapshot);
     if (snapshot.playing || snapshot.loading) setSource('Music');
   }), []);
@@ -93,7 +93,7 @@ export function MediaPlayer({ systemVolume, initialId }: { systemVolume: number;
       <div className="wmp-source">
         {(['Iron Man', 'Music Videos', 'Music'] as const).map(name => (
           <button key={name} aria-pressed={source === name} onClick={() => {
-            if (name !== 'Music') musicEngine.pause();
+            if (name !== 'Music') mediaPlayerEngine.pause();
             setSource(name);
           }}>{name}</button>
         ))}
@@ -142,7 +142,7 @@ export function MediaPlayer({ systemVolume, initialId }: { systemVolume: number;
           <div className="wmp-songs">
             {visibleTracks.map(({ entry, index }) => (
               <button key={entry.id} aria-current={audio.trackIndex === index} title={entry.title + ' — ' + entry.album}
-                onClick={() => musicEngine.selectTrack(index)}>
+                onClick={() => mediaPlayerEngine.selectTrack(index)}>
                 <span>{audio.trackIndex === index && playing ? '▶ ' : ''}{entry.title}</span>
                 <span>{time(Math.round(entry.durationSec))}</span>
               </button>

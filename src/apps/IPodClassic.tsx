@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { MUSIC_TRACKS, musicEngine, type MusicTrack } from '../lib/music';
+import { MUSIC_TRACKS, ipodEngine, type MusicTrack } from '../lib/music';
 
 type ViewKind = 'root' | 'music' | 'artists' | 'albums' | 'artist-songs' | 'album-songs' | 'songs' | 'settings' | 'about' | 'now';
 
@@ -58,7 +58,7 @@ function wrapAngleDelta(delta: number): number {
 const STEP_RAD = (24 * Math.PI) / 180; // ~24 degrees per click tick
 
 export const IPodClassic: React.FC = () => {
-  const [music, setMusic] = useState(musicEngine.state);
+  const [music, setMusic] = useState(ipodEngine.state);
   const [stack, setStack] = useState<NavFrame[]>([{ view: 'root', title: 'iPod', cursor: 0 }]);
   const [clickerOn, setClickerOn] = useState(true);
   const [backlightDim, setBacklightDim] = useState(false);
@@ -84,7 +84,7 @@ export const IPodClassic: React.FC = () => {
   }>({ active: false, pointerId: -1, lastAngle: 0, accum: 0, totalAbs: 0, downBtn: null, heldTriggered: false });
   const menuHoldRef = useRef<number | undefined>(undefined);
 
-  useEffect(() => musicEngine.subscribe(setMusic), []);
+  useEffect(() => ipodEngine.subscribe(setMusic), []);
   useEffect(() => () => {
     window.clearTimeout(volTimerRef.current);
     window.clearTimeout(menuHoldRef.current);
@@ -132,8 +132,8 @@ export const IPodClassic: React.FC = () => {
             id: 'shuffle',
             label: 'Shuffle Songs',
             action: () => {
-              if (!music.shuffle) musicEngine.toggleShuffle();
-              musicEngine.next();
+              if (!music.shuffle) ipodEngine.toggleShuffle();
+              ipodEngine.next();
               pushFrame({ view: 'now', title: 'Now Playing', cursor: 0 });
             },
           },
@@ -149,8 +149,8 @@ export const IPodClassic: React.FC = () => {
             id: 'shuffle',
             label: 'Shuffle Songs',
             action: () => {
-              if (!music.shuffle) musicEngine.toggleShuffle();
-              musicEngine.next();
+              if (!music.shuffle) ipodEngine.toggleShuffle();
+              ipodEngine.next();
               pushFrame({ view: 'now', title: 'Now Playing', cursor: 0 });
             },
           },
@@ -180,7 +180,7 @@ export const IPodClassic: React.FC = () => {
             rightText: fmtTime(t.durationSec),
             isPlaying: idx === music.trackIndex && (music.playing || music.loading),
             action: () => {
-              musicEngine.selectTrack(idx, true);
+              ipodEngine.selectTrack(idx, true);
               pushFrame({ view: 'now', title: 'Now Playing', cursor: 0 });
             },
           }));
@@ -193,7 +193,7 @@ export const IPodClassic: React.FC = () => {
             rightText: fmtTime(t.durationSec),
             isPlaying: idx === music.trackIndex && (music.playing || music.loading),
             action: () => {
-              musicEngine.selectTrack(idx, true);
+              ipodEngine.selectTrack(idx, true);
               pushFrame({ view: 'now', title: 'Now Playing', cursor: 0 });
             },
           }));
@@ -204,14 +204,14 @@ export const IPodClassic: React.FC = () => {
           rightText: fmtTime(t.durationSec),
           isPlaying: idx === music.trackIndex && (music.playing || music.loading),
           action: () => {
-            musicEngine.selectTrack(idx, true);
+            ipodEngine.selectTrack(idx, true);
             pushFrame({ view: 'now', title: 'Now Playing', cursor: 0 });
           },
         }));
       case 'settings':
         return [
-          { id: 'shuffle', label: 'Shuffle', rightText: music.shuffle ? 'Songs' : 'Off', action: () => musicEngine.toggleShuffle() },
-          { id: 'repeat', label: 'Repeat', rightText: music.repeat ? 'All' : 'Off', action: () => musicEngine.toggleRepeat() },
+          { id: 'shuffle', label: 'Shuffle', rightText: music.shuffle ? 'Songs' : 'Off', action: () => ipodEngine.toggleShuffle() },
+          { id: 'repeat', label: 'Repeat', rightText: music.repeat ? 'All' : 'Off', action: () => ipodEngine.toggleRepeat() },
           { id: 'clicker', label: 'Clicker', rightText: clickerOn ? 'On' : 'Off', action: () => setClickerOn((v) => !v) },
           { id: 'backlight', label: 'Backlight', rightText: backlightDim ? 'Dim' : 'Bright', action: () => setBacklightDim((v) => !v) },
           { id: 'finish', label: 'Case Finish', rightText: finish === 'silver' ? 'Silver' : 'Black', action: () => setFinish((f) => (f === 'silver' ? 'black' : 'silver')) },
@@ -224,6 +224,16 @@ export const IPodClassic: React.FC = () => {
 
   const items = buildItems(top);
   const safeCursor = items.length > 0 ? Math.min(Math.max(0, top.cursor), items.length - 1) : 0;
+  const highlighted = MUSIC_TRACKS.findIndex(track => track.id === items[safeCursor]?.id);
+  const candidate = highlighted >= 0 ? highlighted
+    : music.playing && !music.shuffle ? (music.trackIndex + 1) % MUSIC_TRACKS.length
+    : music.trackIndex;
+
+  useEffect(() => {
+    // Skip songs passed over during a fast wheel scroll.
+    const timer = window.setTimeout(() => ipodEngine.prepare(candidate), 180);
+    return () => window.clearTimeout(timer);
+  }, [candidate]);
 
   useEffect(() => {
     activeItemRef.current?.scrollIntoView({ block: 'nearest' });
@@ -234,10 +244,10 @@ export const IPodClassic: React.FC = () => {
     if (top.view === 'now') {
       if (nowMode === 'scrub') {
         const next = Math.max(0, Math.min(music.duration || 1, music.elapsed + dir * 4));
-        musicEngine.seek(next);
+        ipodEngine.seek(next);
       } else {
         const nextVol = Math.max(0, Math.min(100, music.volume + dir * 4));
-        musicEngine.setVolume(nextVol, false);
+        ipodEngine.setVolume(nextVol, false);
         flashVolumeOverlay();
       }
       return;
@@ -272,7 +282,7 @@ export const IPodClassic: React.FC = () => {
     if (!music.playing && !music.loading && top.view === 'root') {
       pushFrame({ view: 'now', title: 'Now Playing', cursor: 0 });
     }
-    musicEngine.togglePlay();
+    ipodEngine.togglePlay();
   };
 
   // Rotational Click Wheel pointer tracking (unified with button tap vs drag detection)
@@ -360,8 +370,8 @@ export const IPodClassic: React.FC = () => {
     // Fire button press reliably only if pointer did NOT drag around the wheel
     if (st.totalAbs <= 0.18 && st.downBtn && !st.heldTriggered) {
       if (st.downBtn === 'menu') handleMenuPress();
-      else if (st.downBtn === 'prev') { playWheelClick(clickerOn); musicEngine.prev(); }
-      else if (st.downBtn === 'next') { playWheelClick(clickerOn); musicEngine.next(); }
+      else if (st.downBtn === 'prev') { playWheelClick(clickerOn); ipodEngine.prev(); }
+      else if (st.downBtn === 'next') { playWheelClick(clickerOn); ipodEngine.next(); }
       else if (st.downBtn === 'play') handlePlayPause();
     }
   };
@@ -400,10 +410,10 @@ export const IPodClassic: React.FC = () => {
       handlePlayPause();
     } else if (e.key === 'ArrowRight') {
       e.preventDefault();
-      musicEngine.next();
+      ipodEngine.next();
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
-      musicEngine.prev();
+      ipodEngine.prev();
     }
   };
 
@@ -585,7 +595,7 @@ export const IPodClassic: React.FC = () => {
                     onClick={(e) => {
                       const rect = e.currentTarget.getBoundingClientRect();
                       const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-                      musicEngine.seek(frac * (music.duration || 1));
+                      ipodEngine.seek(frac * (music.duration || 1));
                     }}
                     title="Click to seek"
                     style={{ height: 10, background: '#e2e8f0', border: '1px solid #94a3b8', borderRadius: 2, position: 'relative', cursor: 'pointer' }}
@@ -633,6 +643,9 @@ export const IPodClassic: React.FC = () => {
                     <div
                       key={item.id}
                       ref={active ? activeItemRef : undefined}
+                      onMouseEnter={() => {
+                        if (item.isPlaying !== undefined) setCursor(i);
+                      }}
                       onClick={() => {
                         setCursor(i);
                         playWheelClick(clickerOn);
@@ -783,7 +796,7 @@ export const IPodClassic: React.FC = () => {
           aria-label="Next track"
           title="Next"
           onClick={(e) => {
-            if (e.detail === 0) { playWheelClick(clickerOn); musicEngine.next(); }
+            if (e.detail === 0) { playWheelClick(clickerOn); ipodEngine.next(); }
           }}
           style={{
             position: 'absolute',
@@ -810,7 +823,7 @@ export const IPodClassic: React.FC = () => {
           aria-label="Previous track"
           title="Previous"
           onClick={(e) => {
-            if (e.detail === 0) { playWheelClick(clickerOn); musicEngine.prev(); }
+            if (e.detail === 0) { playWheelClick(clickerOn); ipodEngine.prev(); }
           }}
           style={{
             position: 'absolute',

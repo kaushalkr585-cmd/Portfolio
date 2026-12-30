@@ -12,6 +12,15 @@
   ],
   "headers": [
     {
+      "source": "/xp/music/(.*).mp3",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=604800, stale-while-revalidate=2592000"
+        }
+      ]
+    },
+    {
       "source": "/xp/(icons/.*|wallpapers/.*|cursors/.*|music/covers/.*|avatar-512.webp|xp-logo.*|emoticons.woff)",
       "headers": [
         {

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { FFT_SIZE, musicEngine } from '../lib/music';
+import { FFT_SIZE, mediaPlayerEngine } from '../lib/music';
 
 type Preset = 'Battery' | 'Bars' | 'Scope' | 'Alchemy';
 
@@ -69,8 +69,8 @@ export function Visualizer({ preset, playing, trackId, stopped }: {
         if (now - previous < 1000 / 45) return;
         if (previous) phase.current += Math.min(0.08, (now - previous) / 1000);
         previous = now;
-        musicEngine.getFrequencyData(spectrum);
-        musicEngine.getWaveformData(samples);
+        mediaPlayerEngine.getFrequencyData(spectrum);
+        mediaPlayerEngine.getWaveformData(samples);
         let sum = 0;
         peak = Math.max(0.032, peak * 0.82);
         for (const byte of samples) {

@@ -20,7 +20,9 @@ type Listener = (s: MusicState) => void;
 
 export const FFT_SIZE = 1024;
 
-class SharedMusicEngine {
+class MusicEngine {
+  private prepared?: { index: number; audio: HTMLAudioElement };
+  private events?: AbortController;
   private context?: AudioContext;
   private analyser?: AnalyserNode;
   private gain?: GainNode;
@@ -58,52 +60,106 @@ class SharedMusicEngine {
     this.listeners.forEach((fn) => fn(snapshot));
   }
 
+  private createAudio(index: number) {
+    const audio = new Audio();
+    audio.preload = 'metadata';
+    audio.crossOrigin = 'anonymous';
+    audio.src = MUSIC_TRACKS[index].audioUrl;
+    return audio;
+  }
+
+  // One speculative track per player. Reuse its actual element on Play.
+  prepare(index: number) {
+    const track = MUSIC_TRACKS[index];
+    if (!track || this.prepared?.index === index || this.loadedUrl === track.audioUrl) return;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (connection?.saveData) return;
+    this.discardPrepared();
+    this.prepared = { index, audio: this.createAudio(index) };
+    const cover = new Image();
+    cover.fetchPriority = 'low';
+    cover.src = track.coverUrl;
+  }
+
+  private discardPrepared() {
+    if (!this.prepared) return;
+    this.prepared.audio.removeAttribute('src');
+    this.prepared.audio.load();
+    this.prepared = undefined;
+  }
+
+  private detachAudio() {
+    this.events?.abort();
+    this.mediaSource?.disconnect();
+    this.mediaSource = undefined;
+    if (this.audio) {
+      this.audio.pause();
+      this.audio.removeAttribute('src');
+      this.audio.load();
+      this.audio = undefined;
+    }
+    this.loadedUrl = '';
+  }
+
+  close() {
+    this.stop();
+    this.discardPrepared();
+    this.detachAudio();
+  }
+
   private ensureAudio(): { ctx: AudioContext; audio: HTMLAudioElement } {
-    if (!this.audio) {
-      const audio = new Audio();
-      audio.preload = 'metadata';
-      audio.crossOrigin = 'anonymous';
-      audio.volume = 1;
+    const index = this.state.trackIndex;
+    const url = MUSIC_TRACKS[index].audioUrl;
+    if (!this.audio || this.loadedUrl !== url || this.audio.error) {
+      this.detachAudio();
+      if (this.prepared?.index !== index || this.prepared.audio.error) this.discardPrepared();
+      const audio = this.prepared?.audio ?? this.createAudio(index);
+      this.prepared = undefined;
+      this.loadedUrl = url;
+      this.events = new AbortController();
+      const { signal } = this.events;
+      if (this.state.elapsed) audio.currentTime = this.state.elapsed;
+      if (Number.isFinite(audio.duration) && audio.duration > 0) this.state.duration = audio.duration;
 
       audio.addEventListener('loadedmetadata', () => {
         if (Number.isFinite(audio.duration) && audio.duration > 0) {
           this.state.duration = audio.duration;
           this.emit();
         }
-      });
+      }, { signal });
       audio.addEventListener('timeupdate', () => {
         this.state.elapsed = audio.currentTime;
         if (Number.isFinite(audio.duration) && audio.duration > 0) {
           this.state.duration = audio.duration;
         }
         this.emit();
-      });
+      }, { signal });
       audio.addEventListener('waiting', () => {
         if (this.state.playing) {
           this.state.loading = true;
           this.emit();
         }
-      });
+      }, { signal });
       audio.addEventListener('playing', () => {
         this.state.loading = false;
         this.state.playing = true;
         this.state.error = '';
         this.emit();
-      });
+      }, { signal });
       audio.addEventListener('pause', () => {
         this.state.loading = false;
         this.state.playing = false;
         this.emit();
-      });
+      }, { signal });
       audio.addEventListener('ended', () => {
         this.advance(true);
-      });
+      }, { signal });
       audio.addEventListener('error', () => {
         this.state.loading = false;
         this.state.playing = false;
         this.state.error = 'Unable to play this track. Press Play to retry.';
         this.emit();
-      });
+      }, { signal });
       this.audio = audio;
     }
 
@@ -116,23 +172,14 @@ class SharedMusicEngine {
       this.analyser.maxDecibels = -12;
       this.gain = ctx.createGain();
       this.analyser.connect(this.gain).connect(ctx.destination);
-      if (!this.mediaSource) {
-        this.mediaSource = ctx.createMediaElementSource(this.audio);
-        this.mediaSource.connect(this.analyser);
-      }
       this.applyGain();
+    }
+    if (!this.mediaSource && this.analyser) {
+      this.mediaSource = this.context.createMediaElementSource(this.audio);
+      this.mediaSource.connect(this.analyser);
     }
 
     return { ctx: this.context, audio: this.audio };
-  }
-
-  private loadCurrentSrc(audio: HTMLAudioElement) {
-    const track = MUSIC_TRACKS[this.state.trackIndex];
-    if (this.loadedUrl !== track.audioUrl) {
-      this.loadedUrl = track.audioUrl;
-      audio.src = track.audioUrl;
-      audio.currentTime = this.state.elapsed || 0;
-    }
   }
 
   getFrequencyData(target: Uint8Array<ArrayBuffer>) {
@@ -191,8 +238,9 @@ class SharedMusicEngine {
     this.state.duration = MUSIC_TRACKS[next].durationSec;
     if (this.audio) {
       if (changed) {
-        this.audio.pause();
-        this.loadedUrl = '';
+        this.detachAudio();
+        this.state.playing = false;
+        this.state.loading = false;
       } else {
         this.audio.currentTime = 0;
       }
@@ -210,7 +258,6 @@ class SharedMusicEngine {
       const { ctx, audio } = this.ensureAudio();
       if (ctx.state !== 'running') await ctx.resume();
       if (gen !== this.generation) return;
-      this.loadCurrentSrc(audio);
       if (this.state.elapsed >= this.state.duration) {
         this.state.elapsed = 0;
         audio.currentTime = 0;
@@ -302,4 +349,5 @@ class SharedMusicEngine {
   }
 }
 
-export const musicEngine = new SharedMusicEngine();
+export const mediaPlayerEngine = new MusicEngine();
+export const ipodEngine = new MusicEngine();

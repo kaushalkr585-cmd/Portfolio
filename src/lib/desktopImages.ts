@@ -1,6 +1,7 @@
 import { APP_REGISTRY, INITIAL_DESKTOP_ICONS } from '../data/apps';
 import { PORTFOLIO, PORTFOLIO_PROJECTS } from '../data/portfolio';
 import { getWallpaperById } from '../data/wallpapers';
+import { localTracks } from './playlist';
 import type { AppId } from '../types/os';
 
 // Keep these small, shared images available across the boot/login unmounts.
@@ -32,6 +33,7 @@ export function warmDesktopImages(wallpaper: string, pins: AppId[]) {
 export function warmMenuImages() {
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
   if (connection?.saveData) return;
+  warm(localTracks[0].coverUrl, 'low');
   for (const app of Object.values(APP_REGISTRY)) warm(app.icon, 'low');
   for (const name of ['logoff.png', 'xp-turnoff.png', 'recent-xp.png', 'all-programs-arrow.svg']) {
     warm('/xp/icons/' + name, 'low');

@@ -5,7 +5,7 @@ import { APP_REGISTRY, resolveAppAlias } from '../data/apps';
 import { PORTFOLIO, PORTFOLIO_PROJECTS } from '../data/portfolio';
 import { XP_WALLPAPERS } from '../data/wallpapers';
 import { playlists } from '../data/videos';
-import { MUSIC_TRACKS, musicEngine } from '../lib/music';
+import { MUSIC_TRACKS, mediaPlayerEngine } from '../lib/music';
 import { scopes, searchRows, type Column, type SearchRequest, type SearchRow } from '../lib/search';
 import { XpFlag } from '../components/XpFlag';
 import type { AppId, RecycleItem } from '../types/os';
@@ -90,7 +90,7 @@ export function SearchCompanion({ onOpenApp, onClose, recycleItems }: SearchComp
       size: `${Math.round(m.durationSec)}s`,
       type: 'Audio Track', group: 'media', keywords: m.artist + ' ' + m.album,
       icon: '/xp/icons/my-music.png',
-      action: () => { onOpenApp('media-player'); musicEngine.selectTrack(index); },
+      action: () => { onOpenApp('media-player'); mediaPlayerEngine.selectTrack(index); },
     }));
 
     const videos: SearchRow[] = PORTFOLIO_PROJECTS.filter(p => p.demoVideoUrl).map(p => ({
@@ -119,7 +119,7 @@ export function SearchCompanion({ onOpenApp, onClose, recycleItems }: SearchComp
         id: 'youtube-' + clip.id, name: clip.title, group: 'media', folder: 'My Videos\\' + category,
         size: '—', type: 'YouTube Video', icon: '/xp/icons/youtube-xp.png',
         action: () => {
-          musicEngine.pause();
+          mediaPlayerEngine.pause();
           onOpenApp('media-player', { videoId: clip.id, playRequest: Date.now() });
         },
       })));

@@ -4,7 +4,7 @@ import { APP_REGISTRY, INITIAL_DESKTOP_ICONS } from './data/apps';
 import { INITIAL_RECYCLE_ITEMS, PORTFOLIO } from './data/portfolio';
 import { getWallpaperById } from './data/wallpapers';
 import { warmDesktopImages, warmMenuImages } from './lib/desktopImages';
-import { musicEngine } from './lib/music';
+import { ipodEngine, mediaPlayerEngine } from './lib/music';
 import { xpSound } from './lib/sound';
 import type {
   AppId,
@@ -183,7 +183,8 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = settings.theme;
     xpSound.setVolume(settings.volume, settings.muted);
-    musicEngine.setSystemVolume(settings.volume, settings.muted);
+    ipodEngine.setSystemVolume(settings.volume, settings.muted);
+    mediaPlayerEngine.setSystemVolume(settings.volume, settings.muted);
     try {
       localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
     } catch {
@@ -339,10 +340,14 @@ export default function App() {
   }, [recycleItems.length, setStartMenuOpen, setVolumeOpen, setCtxMenu, setWindows, clearWinTimer]);
 
   const bell = useBellConversation(openApp);
-  const hasPlayer = windows.some(w => w.appId === "media-player" || w.appId === "ipod");
+  const hasPlayer = windows.some(w => w.appId === 'media-player');
+  const hasIpod = windows.some(w => w.appId === 'ipod');
   useEffect(() => {
-    if (!hasPlayer) musicEngine.stop();
+    if (!hasPlayer) mediaPlayerEngine.close();
   }, [hasPlayer]);
+  useEffect(() => {
+    if (!hasIpod) ipodEngine.close();
+  }, [hasIpod]);
 
   const closeWindow = useCallback((id: string) => {
     if (winTimersRef.current.has(`close:${id}`)) return;
@@ -423,9 +428,12 @@ export default function App() {
     setCtxMenu(null);
     setActiveScreenSaver(null);
 
+    if (next === 'logging-off' || next === 'shutting-down' || next === 'restarting' || next === 'bsod') {
+      ipodEngine.close();
+      mediaPlayerEngine.close();
+    }
     if (next === 'logging-off') {
       xpSound.play('logoff');
-      musicEngine.pause();
       clearAllWinTimers();
       setPower('logging-off');
       window.setTimeout(() => {
@@ -439,7 +447,6 @@ export default function App() {
 
     if (next === 'shutting-down') {
       xpSound.play('shutdown');
-      musicEngine.stop();
       clearAllWinTimers();
       setPower('shutting-down');
       window.setTimeout(() => {
@@ -453,7 +460,6 @@ export default function App() {
 
     if (next === 'restarting') {
       xpSound.play('shutdown');
-      musicEngine.stop();
       clearAllWinTimers();
       setPower('restarting');
       window.setTimeout(() => {
@@ -467,7 +473,6 @@ export default function App() {
 
     if (next === 'bsod') {
       xpSound.play('critical');
-      musicEngine.stop();
       setPower('bsod');
       return;
     }
