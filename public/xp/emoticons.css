@@ -1,0 +1,7 @@
+/* Shared by the desktop and Paint. Only symbols have glyphs in this font. */
+@font-face {
+  font-family: 'XP Emoticons';
+  src: url('./emoticons.woff') format('woff');
+  font-display: block;
+  unicode-range: U+2139, U+2195, U+21A9, U+231A, U+23F1, U+2600-27BF, U+1F300-1FAFF;
+}

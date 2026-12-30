@@ -1,0 +1,7 @@
+.env*
+dist/
+r2-upload/
+public/xp/avatar.png
+public/xp/music/*(SPOTISAVER).mp3
+# After switching to remote music, uncomment the next line before a CLI upload.
+# public/xp/music/*.mp3

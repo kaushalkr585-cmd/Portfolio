@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+ <defs><linearGradient id="page" x2=".7" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#f8f8f8"/><stop offset="1" stop-color="#e4e4e4"/></linearGradient></defs>
+ <path d="M10 2h31l14 14v46H10z" fill="url(#page)" stroke="#888"/>
+ <path d="M41 2v15h14" fill="#ddd" stroke="#999"/>
+ <path fill="none" stroke="#d73512" stroke-width="1.7" d="M23 39q12-20 7-27c-5-6-5 9 8 19 13 10 19 2 8 1-9-1-30 5-29 11q2 4 6-4Z"/>
+ <text x="32" y="58" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="10">PDF</text>
+</svg>

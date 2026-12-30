@@ -1,0 +1,28 @@
+.xp-calculator {
+  padding: 10px;
+  display: grid;
+  grid-template-rows: auto minmax(26px, 1fr) minmax(118px, 4.5fr);
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.xp-calculator output {
+  display: grid;
+  grid-template-rows: 14px 24px;
+  text-align: right;
+  padding: 4px 7px;
+  border: 1px solid #7f9db9;
+  background: white;
+  user-select: text;
+  font-variant-numeric: tabular-nums;
+}
+.xp-calculator output small { color: #455876; font-size: 11px; }
+.calc-pad, .calc-edit { display: grid; gap: 5px; }
+.calc-pad { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(4, 1fr); }
+.calc-edit { grid-template-columns: calc((100% - 25px) / 6) 1.2fr 1fr 1fr; }
+.calc-edit span { display: grid; place-items: center; border: 1px inset #fff; }
+.xp-calculator .xp-btn { min-width: 0; padding: 0; font-size: 13px; color: #0000ba; }
+.xp-calculator .xp-btn[data-action=true] { color: #b00000; }
+.calc-edit .xp-btn { font-size: 11px; }
+.xp-calculator .xp-btn[data-pending=true] { background: #d9e7ff; box-shadow: inset 1px 1px 3px #6690bb; }

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <defs>
+    <linearGradient id="cmdFrame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4e89e8"/>
+      <stop offset="30%" stop-color="#194cb5"/>
+      <stop offset="100%" stop-color="#0b286b"/>
+    </linearGradient>
+    <linearGradient id="cmdScreen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#18181b"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="6" width="42" height="36" rx="3" fill="url(#cmdFrame)" stroke="#081c4f" stroke-width="1.5"/>
+  <rect x="5" y="8" width="38" height="4" rx="1" fill="#3a7be8" opacity="0.85"/>
+  <rect x="6" y="14" width="36" height="25" fill="url(#cmdScreen)"/>
+  <text x="9" y="29" fill="#f1f5f9" font-family="Lucida Console, Consolas, monospace" font-size="13" font-weight="700">C:\_</text>
+</svg>
