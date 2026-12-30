@@ -14,7 +14,7 @@ export function WindowsLogo({ boot = false }: { boot?: boolean }) {
 
 export function BootScreen({ onDone, quickStart }: { onDone: () => void; quickStart: boolean }) {
   useEffect(() => {
-    const timeout = window.setTimeout(onDone, quickStart ? 600 : 2400);
+    const timeout = window.setTimeout(onDone, quickStart ? 2200 : 3800);
     const skip = (event: KeyboardEvent) => {
       if (['Enter', ' ', 'Escape'].includes(event.key)) onDone();
     };
