@@ -435,11 +435,11 @@ input[type='range']::-webkit-slider-thumb {
   padding: 0 14px;
 }
 
-/* Powered-off CRT screen */
-.xp-powered-off {
+/* Stand By */
+.xp-standby-screen {
   position: fixed;
   inset: 0;
-  background: radial-gradient(circle at 50% 45%, #111318 0%, #000000 72%);
+  background: #02040a;
   color: #cbd5e1;
   display: flex;
   flex-direction: column;
@@ -447,35 +447,6 @@ input[type='range']::-webkit-slider-thumb {
   justify-content: center;
   gap: 20px;
   z-index: 10001;
-}
-.xp-safe-msg {
-  font-size: 20px;
-  color: #f59e0b;
-  font-family: var(--xp-mono);
-  letter-spacing: 0.4px;
-  text-shadow: 0 0 12px rgba(245, 158, 11, 0.35);
-  text-align: center;
-  padding: 0 20px;
-}
-.xp-power-on-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 24px;
-  border-radius: 999px;
-  border: 1px solid rgba(74, 222, 128, 0.55);
-  background: rgba(20, 83, 45, 0.35);
-  color: #bbf7d0;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  box-shadow: 0 0 24px rgba(34, 197, 94, 0.25);
-  transition: all 0.2s ease;
-}
-.xp-power-on-btn:hover {
-  background: rgba(22, 163, 74, 0.45);
-  box-shadow: 0 0 32px rgba(74, 222, 128, 0.5);
-  transform: scale(1.03);
 }
 .xp-led-dot {
   width: 10px;

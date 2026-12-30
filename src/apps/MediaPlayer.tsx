@@ -51,6 +51,7 @@ export function MediaPlayer({ systemVolume, initialId }: { systemVolume: number;
   const [expanded, setExpanded] = useState(false);
   const [tip, setTip] = useState('');
   const player = useRef<HTMLDivElement>(null);
+  const [targetTrack, setTargetTrack] = useState<number | null>(null);
   const track = MUSIC_TRACKS[audio.trackIndex];
   const playing = state.playing || state.loading;
   const status = state.loading ? 'Opening…' : state.playing ? 'Playing' : state.elapsed ? 'Paused' : 'Stopped';
@@ -61,6 +62,23 @@ export function MediaPlayer({ systemVolume, initialId }: { systemVolume: number;
     setAudio(snapshot);
     if (snapshot.playing || snapshot.loading) setSource('Music');
   }), []);
+  useEffect(() => {
+    if (video) {
+      mediaPlayerEngine.discardPrepared();
+      return;
+    }
+    if (list && targetTrack !== null && targetTrack !== audio.trackIndex) {
+      // Ignore rows passed over while scrolling the library.
+      const timer = window.setTimeout(() => mediaPlayerEngine.prepare(targetTrack), 180);
+      return () => window.clearTimeout(timer);
+    }
+    if (audio.loading) return;
+    if (!audio.playing) {
+      mediaPlayerEngine.prepare(audio.trackIndex, 'auto');
+    } else if (!audio.shuffle && (audio.repeat || audio.trackIndex + 1 < MUSIC_TRACKS.length)) {
+      mediaPlayerEngine.prepare((audio.trackIndex + 1) % MUSIC_TRACKS.length);
+    }
+  }, [video, list, targetTrack, audio.trackIndex, audio.loading, audio.playing, audio.shuffle, audio.repeat]);
   useEffect(() => {
     const update = () => setExpanded(document.fullscreenElement === player.current);
     document.addEventListener('fullscreenchange', update);
@@ -93,6 +111,7 @@ export function MediaPlayer({ systemVolume, initialId }: { systemVolume: number;
       <div className="wmp-source">
         {(['Iron Man', 'Music Videos', 'Music'] as const).map(name => (
           <button key={name} aria-pressed={source === name} onClick={() => {
+            setTargetTrack(null);
             if (name !== 'Music') mediaPlayerEngine.pause();
             setSource(name);
           }}>{name}</button>
@@ -138,11 +157,13 @@ export function MediaPlayer({ systemVolume, initialId }: { systemVolume: number;
 
         {list && <aside className="wmp-list">
           <header>Now Playing List<button aria-label="Close playlist" title="Close playlist" onClick={() => setList(false)}>×</button></header>
-          <input aria-label="Search library" type="search" placeholder="Search library" value={query} onChange={e => setQuery(e.target.value)} />
+          <input aria-label="Search library" type="search" placeholder="Search library" value={query} onChange={e => { setTargetTrack(null); setQuery(e.target.value); }} />
           <div className="wmp-songs">
             {visibleTracks.map(({ entry, index }) => (
               <button key={entry.id} aria-current={audio.trackIndex === index} title={entry.title + ' — ' + entry.album}
-                onClick={() => mediaPlayerEngine.selectTrack(index)}>
+                onMouseEnter={() => setTargetTrack(index)} onMouseLeave={() => setTargetTrack(null)}
+                onFocus={() => setTargetTrack(index)} onBlur={() => setTargetTrack(null)}
+                onClick={() => { setTargetTrack(null); mediaPlayerEngine.selectTrack(index); }}>
                 <span>{audio.trackIndex === index && playing ? '▶ ' : ''}{entry.title}</span>
                 <span>{time(Math.round(entry.durationSec))}</span>
               </button>

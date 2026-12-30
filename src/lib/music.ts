@@ -60,28 +60,33 @@ class MusicEngine {
     this.listeners.forEach((fn) => fn(snapshot));
   }
 
-  private createAudio(index: number) {
+  private createAudio(index: number, preload: 'metadata' | 'auto' = 'auto') {
     const audio = new Audio();
-    audio.preload = 'metadata';
+    audio.preload = preload;
     audio.crossOrigin = 'anonymous';
     audio.src = MUSIC_TRACKS[index].audioUrl;
     return audio;
   }
 
   // One speculative track per player. Reuse its actual element on Play.
-  prepare(index: number) {
+  prepare(index: number, preload: 'metadata' | 'auto' = 'metadata', loadCover = false) {
     const track = MUSIC_TRACKS[index];
-    if (!track || this.prepared?.index === index || this.loadedUrl === track.audioUrl) return;
+    if (!track || this.loadedUrl === track.audioUrl) return;
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     if (connection?.saveData) return;
+    if (this.prepared?.index === index && !this.prepared.audio.error) {
+      if (preload === 'auto') this.prepared.audio.preload = 'auto';
+      return;
+    }
     this.discardPrepared();
-    this.prepared = { index, audio: this.createAudio(index) };
+    this.prepared = { index, audio: this.createAudio(index, preload) };
+    if (!loadCover) return;
     const cover = new Image();
     cover.fetchPriority = 'low';
     cover.src = track.coverUrl;
   }
 
-  private discardPrepared() {
+  discardPrepared() {
     if (!this.prepared) return;
     this.prepared.audio.removeAttribute('src');
     this.prepared.audio.load();
@@ -256,19 +261,20 @@ class MusicEngine {
     this.emit();
     try {
       const { ctx, audio } = this.ensureAudio();
-      if (ctx.state !== 'running') await ctx.resume();
-      if (gen !== this.generation) return;
       if (this.state.elapsed >= this.state.duration) {
         this.state.elapsed = 0;
         audio.currentTime = 0;
       }
       this.applyGain();
-      await audio.play();
+      // Start both operations inside the original user gesture, even on mobile.
+      const ready = ctx.state === 'running' ? undefined : ctx.resume();
+      await Promise.all([ready, audio.play()]);
       if (gen !== this.generation) return;
       this.state.loading = false;
       this.state.playing = true;
     } catch {
       if (gen !== this.generation) return;
+      this.audio?.pause();
       this.state.loading = false;
       this.state.playing = false;
       this.state.error = 'Unable to play this track. Press Play to retry.';

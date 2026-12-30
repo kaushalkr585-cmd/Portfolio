@@ -231,7 +231,7 @@ export const IPodClassic: React.FC = () => {
 
   useEffect(() => {
     // Skip songs passed over during a fast wheel scroll.
-    const timer = window.setTimeout(() => ipodEngine.prepare(candidate), 180);
+    const timer = window.setTimeout(() => ipodEngine.prepare(candidate, 'metadata', true), 180);
     return () => window.clearTimeout(timer);
   }, [candidate]);
 

@@ -13,30 +13,31 @@ interface LoginScreenProps {
 export function LoginScreen({ mode, onLogin, onRestart }: LoginScreenProps) {
   const [guest, setGuest] = useState(false);
   const login = mode === 'login';
+  const signingIn = mode === 'logging-on';
+  const account = guest ? 'Guest' : PORTFOLIO.fullName;
   return (
-    <div className="xp-welcome-screen">
+    <div className="xp-welcome-screen" data-mode={mode}>
       <div className="xp-welcome-top" />
       <div className="xp-welcome-main">
-        {login ? (
+        {login || signingIn ? (
           <>
             <div className="xp-welcome-left">
               <WindowsLogo />
-              <span>To begin, click on {guest ? "Guest" : PORTFOLIO.fullName} to log in</span>
+              <span>To begin, click on {account} to log in</span>
             </div>
             <div className="xp-welcome-divider" />
             <div className="xp-welcome-right">
-              <button className="xp-user-tile" onClick={() => onLogin(guest ? 'guest' : 'primary')}>
+              <button className="xp-user-tile" disabled={signingIn} aria-label={'Log in as ' + account}
+                onClick={() => onLogin(guest ? 'guest' : 'primary')}>
                 <span className="xp-account-picture">
-                  <UserAvatarSvg size={80} variant={guest ? 'guest' : 'primary'} />
+                  <UserAvatarSvg size={64} variant={guest ? 'guest' : 'primary'} />
                 </span>
-                <span>{guest ? 'Guest' : PORTFOLIO.fullName}
+                <span>{account}
                   <small>{guest ? 'Portfolio visitor' : PORTFOLIO.role}</small>
                 </span>
               </button>
             </div>
           </>
-        ) : mode === 'logging-on' ? (
-          <div className="xp-welcome-message">welcome</div>
         ) : (
           <div className="xp-welcome-left">
             <WindowsLogo />
@@ -44,6 +45,7 @@ export function LoginScreen({ mode, onLogin, onRestart }: LoginScreenProps) {
           </div>
         )}
       </div>
+      {signingIn && <div role="status" className="xp-welcome-message">welcome</div>}
       <div className="xp-welcome-bottom">
         {login && <>
           <button className="xp-welcome-power-btn" onClick={onRestart}>

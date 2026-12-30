@@ -16,8 +16,15 @@ test('iPod prepares one song and keeps playback independent of Media Player', as
     async play() { this.paused = false; this.dispatchEvent(new Event('playing')); }
     pause() { this.paused = true; this.dispatchEvent(new Event('pause')); }
   }
+  let suspend = false;
+  let wake;
   class MockContext {
-    state = 'running';
+    state = suspend ? 'suspended' : 'running';
+    resume() {
+      return new Promise(resolve => {
+        wake = () => { this.state = 'running'; resolve(); };
+      });
+    }
     createAnalyser() { return { connect: node => node }; }
     createGain() {
       return { connect() {}, gain: { cancelScheduledValues() {}, setTargetAtTime() {}, setValueAtTime() {} } };
@@ -46,7 +53,18 @@ test('iPod prepares one song and keeps playback independent of Media Player', as
   ipod.toggleRepeat();
   ipod.setVolume(20, false);
   ipod.seek(42);
-  await player.play();
+  suspend = true;
+  player.prepare(0);
+  player.prepare(0, 'auto');
+  assert.equal(elements.length, 3);
+  assert.equal(elements[2].preload, 'auto');
+  assert.equal(elements[2].paused, true);
+  const starting = player.play();
+  // The prepared track starts within the click, even before Web Audio resumes.
+  assert.equal(elements.length, 3);
+  assert.equal(elements[2].paused, false);
+  wake();
+  await starting;
   assert.equal(player.state.shuffle, false);
   assert.equal(player.state.repeat, false);
   assert.equal(player.state.volume, 80);
@@ -60,5 +78,13 @@ test('iPod prepares one song and keeps playback independent of Media Player', as
   assert.equal(elements[1].src, '');
   assert.equal(player.state.playing, true);
   assert.equal(elements[2].paused, false);
+  player.prepare(1);
+  player.next();
+  assert.equal(elements.length, 4);
+  assert.equal(elements[3].paused, false);
+  player.prepare(2);
+  player.discardPrepared();
+  assert.equal(elements[4].src, '');
+  assert.equal(elements[3].paused, false);
   player.close();
 });

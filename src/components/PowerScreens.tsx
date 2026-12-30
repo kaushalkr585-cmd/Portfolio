@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { PORTFOLIO } from '../data/portfolio';
 import { XpFlag } from './XpFlag';
+import { WindowsLogo } from './BootScreen';
 
 interface LogOffDialogProps {
   onSwitchUser: () => void;
@@ -91,7 +92,7 @@ export const StandByScreen: React.FC<{ onWake: () => void }> = ({ onWake }) => {
   }, [onWake]);
 
   return (
-    <div className="xp-powered-off" style={{ background: '#02040a' }}>
+    <div className="xp-standby-screen">
       <div className="xp-led-dot" />
       <div style={{ fontSize: 14, color: '#94a3b8', letterSpacing: 0.6 }}>System is in Stand By mode</div>
       <div style={{ fontSize: 11, color: '#64748b' }}>Click anywhere or press any key to resume</div>
@@ -100,13 +101,15 @@ export const StandByScreen: React.FC<{ onWake: () => void }> = ({ onWake }) => {
 };
 
 export const PoweredOffScreen: React.FC<{ onPowerOn: () => void }> = ({ onPowerOn }) => (
-  <div className="xp-powered-off">
-    <div className="xp-safe-msg">It is now safe to turn off your computer.</div>
-    <button type="button" className="xp-power-on-btn" onClick={onPowerOn}>
-      <img src="/xp/icons/xp-restart.png" alt="" style={{ width: 20, height: 20 }} />
-      Power On {PORTFOLIO.osLabel}
-    </button>
-  </div>
+  <button type="button" autoFocus className="xp-off-screen" onClick={onPowerOn}
+    aria-label={'Power on ' + PORTFOLIO.osLabel} aria-describedby="xp-safe-message">
+    <WindowsLogo boot />
+    <span id="xp-safe-message">It is now safe to turn off your computer.</span>
+    <span className="xp-power-prompt" aria-hidden="true">
+      <span>Press <kbd>ENTER</kbd> or click anywhere to power on</span>
+      <span>Tap anywhere to power on</span>
+    </span>
+  </button>
 );
 
 export const BsodScreen: React.FC<{ onReboot: () => void }> = ({ onReboot }) => {

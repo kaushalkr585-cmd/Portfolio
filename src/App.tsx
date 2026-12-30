@@ -64,7 +64,18 @@ const SETTINGS_KEY = 'portfolio_xp_settings_v1';
 const ICONS_KEY = 'portfolio_xp_icons_v2';
 const RECYCLE_KEY = 'portfolio_xp_recycle_v1';
 const PINNED_KEY = 'portfolio_xp_pinned_v2';
-const VISITED_KEY = 'portfolio_xp_visited_v1';
+const SESSION_USER = 'portfolio_xp_session_user';
+
+function returningUser(): 'primary' | 'guest' | null {
+  try {
+    const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    const user = sessionStorage.getItem(SESSION_USER);
+    if (navigation?.type === 'reload' && (user === 'primary' || user === 'guest')) return user;
+  } catch {
+    // A private browser may disable session storage.
+  }
+  return null;
+}
 const DEFAULT_PINNED: AppId[] = ['internet-explorer', 'projects', 'calculator', 'media-player'];
 
 const DEFAULT_SETTINGS: SystemSettings = {
@@ -94,9 +105,16 @@ function loadJson<T>(key: string, fallback: T): T {
 
 export default function App() {
   const [power, setPower] = useState<PowerState>('boot');
-  const [quickStart, setQuickStart] = useState(() => loadJson<boolean>(VISITED_KEY, false) === true);
-  const finishBoot = useCallback(() => setPower('login'), []);
-  const [userType, setUserType] = useState<'primary' | 'guest'>('primary');
+  const [resumeUser, setResumeUser] = useState(returningUser);
+  const [userType, setUserType] = useState<'primary' | 'guest'>(resumeUser ?? 'primary');
+  useEffect(() => {
+    try {
+      if (power === 'desktop') sessionStorage.setItem(SESSION_USER, userType);
+      else if (power !== 'boot' && power !== 'standby') sessionStorage.removeItem(SESSION_USER);
+    } catch {
+      // Always use the full startup sequence if storage is unavailable.
+    }
+  }, [power, userType]);
   const [settings, setSettings] = useState<SystemSettings>(() => {
     const saved = loadJson<Partial<SystemSettings>>(SETTINGS_KEY, {});
     // Upgrade the old default once, preserving other wallpaper choices.
@@ -421,7 +439,7 @@ export default function App() {
 
   // Power transitions
   const transitionPower = useCallback((next: PowerState) => {
-    if (next === 'restarting' || next === 'shutting-down') setQuickStart(false);
+    if (next === 'restarting' || next === 'shutting-down' || next === 'logging-off') setResumeUser(null);
     setPowerModal('none');
     setStartMenuOpen(false);
     setVolumeOpen(false);
@@ -480,21 +498,21 @@ export default function App() {
     setPower(next);
   }, [setPowerModal, setStartMenuOpen, setVolumeOpen, setCtxMenu, setActiveScreenSaver, setWindows, setBalloonVisible, clearAllWinTimers]);
 
+  const finishBoot = useCallback(() => {
+    setPower(resumeUser ? 'desktop' : 'login');
+    if (resumeUser) openApp('about');
+  }, [resumeUser, openApp]);
+
   const handleLogin = useCallback((type: 'primary' | 'guest') => {
     xpSound.unlock();
     setUserType(type);
     setPower('logging-on');
     xpSound.play('startup');
     window.setTimeout(() => {
-      try {
-        localStorage.setItem(VISITED_KEY, 'true');
-      } catch {
-        // Storage can be disabled. Keep the normal boot sequence in that case.
-      }
       setPower('desktop');
       openApp('about');
-    }, quickStart ? 400 : 1200);
-  }, [openApp, quickStart]);
+    }, 2500);
+  }, [openApp]);
 
   useEffect(() => {
     if (!balloonVisible) return;
@@ -1035,7 +1053,7 @@ export default function App() {
   };
 
   // Non-desktop power states
-  if (power === 'boot') return <BootScreen onDone={finishBoot} quickStart={quickStart} />;
+  if (power === 'boot') return <BootScreen onDone={finishBoot} quickStart={!!resumeUser} />;
   if (power === 'powered-off') return <PoweredOffScreen onPowerOn={() => setPower('boot')} />;
   if (power === 'standby') return <StandByScreen onWake={() => setPower('desktop')} />;
   if (power === 'bsod') return <BsodScreen onReboot={() => transitionPower('restarting')} />;
