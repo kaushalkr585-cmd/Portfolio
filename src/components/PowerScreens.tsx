@@ -106,10 +106,6 @@ export const PoweredOffScreen: React.FC<{ onPowerOn: () => void }> = ({ onPowerO
       <img src="/xp/icons/xp-restart.png" alt="" style={{ width: 20, height: 20 }} />
       Power On {PORTFOLIO.osLabel}
     </button>
-    <div style={{ fontSize: 11, color: '#64748b', display: 'flex', alignItems: 'center', gap: 8 }}>
-      <span className="xp-led-dot" style={{ width: 7, height: 7, background: '#22c55e', boxShadow: '0 0 8px #22c55e' }} />
-      Standby LED Active — Click Power On to boot
-    </div>
   </div>
 );
 
