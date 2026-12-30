@@ -1,5 +1,5 @@
 /* XP startup and sign-in */
-.xp-boot-screen, .xp-welcome-screen, .xp-off-screen {
+.xp-boot-screen, .xp-welcome-screen, .xp-off-screen, .xp-standby-screen {
   position: fixed;
   inset: 0;
   width: 100%;
@@ -9,7 +9,7 @@
   font: 16px/1.5 Tahoma, Arial, sans-serif;
   isolation: isolate;
 }
-.xp-boot-screen, .xp-off-screen {
+.xp-boot-screen, .xp-off-screen, .xp-standby-screen {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -18,7 +18,7 @@
   background: #000;
   border: 0;
 }
-.xp-boot-screen::after, .xp-welcome-screen::after, .xp-off-screen::after {
+.xp-boot-screen::after, .xp-welcome-screen::after, .xp-off-screen::after, .xp-standby-screen::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -98,6 +98,32 @@
 }
 .xp-boot-footer strong { font: italic 900 40px/1 'Arial Black', Arial, sans-serif; letter-spacing: -2.2px; }
 .xp-boot-footer sup { font: 11px Arial; vertical-align: super; letter-spacing: 0; }
+
+/* Stand By relocates the logo between fades, like the XP screen saver. */
+.xp-standby-screen { z-index: 10001; outline: none; padding-bottom: 6vh; }
+.xp-standby-mark { display: grid; justify-items: center; gap: min(32px, 5vh); }
+.xp-standby-mark .xp-wordmark { width: min(312px, 70vw, 44vh); }
+.xp-standby-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: bold 19px/1 Tahoma, Arial, sans-serif;
+}
+.xp-standby-screen:focus-visible .xp-power-prompt { color: #fff; }
+@media (prefers-reduced-motion: no-preference) {
+  .xp-standby-mark { animation: xp-standby-position 40s steps(1, end) infinite, xp-standby-fade 8s linear infinite; }
+}
+@keyframes xp-standby-position {
+  0% { transform: none; }
+  20% { transform: translate(-12vw, -13vh); }
+  40% { transform: translate(12vw, 9vh); }
+  60% { transform: translate(10vw, -11vh); }
+  80% { transform: translate(-11vw, 8vh); }
+}
+@keyframes xp-standby-fade {
+  0%, 100% { opacity: 0; }
+  6%, 94% { opacity: 1; }
+}
 
 /* The powered-off display stays still until the visitor powers it on. */
 .xp-off-screen { gap: min(42px, 6vh); padding: 0 16px 6vh; outline: none; }

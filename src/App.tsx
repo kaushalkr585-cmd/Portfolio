@@ -1055,7 +1055,6 @@ export default function App() {
   // Non-desktop power states
   if (power === 'boot') return <BootScreen onDone={finishBoot} quickStart={!!resumeUser} />;
   if (power === 'powered-off') return <PoweredOffScreen onPowerOn={() => setPower('boot')} />;
-  if (power === 'standby') return <StandByScreen onWake={() => setPower('desktop')} />;
   if (power === 'bsod') return <BsodScreen onReboot={() => transitionPower('restarting')} />;
   if (power === 'login' || power === 'logging-on' || power === 'logging-off' || power === 'shutting-down' || power === 'restarting') {
     return (
@@ -1079,7 +1078,8 @@ export default function App() {
           : { backgroundColor: settings.backgroundColor, backgroundImage: `url('${wp.src}')`, backgroundRepeat: 'no-repeat', backgroundPosition: wp.id === 'hills' ? '25% center' : 'center', backgroundSize: wp.id === 'hills' ? 'cover' : '100% 100%' };
 
   return (
-    <div style={{ width: '100%', height: '100%', position: 'relative' }} onPointerDownCapture={e => {
+    <>
+    <div inert={power === 'standby'} style={{ width: '100%', height: '100%', position: 'relative' }} onPointerDownCapture={e => {
       const el = e.target as Element;
       if (!el.closest('.xp-context-menu')) {
         setCtxMenu(null);
@@ -1306,5 +1306,7 @@ export default function App() {
       {/* Optional CRT Scanlines */}
       {settings.crtScanlines && <div className="crt-overlay" />}
     </div>
+    {power === 'standby' && <StandByScreen onWake={() => setPower('desktop')} />}
+    </>
   );
 }

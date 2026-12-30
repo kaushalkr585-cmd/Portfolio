@@ -435,32 +435,6 @@ input[type='range']::-webkit-slider-thumb {
   padding: 0 14px;
 }
 
-/* Stand By */
-.xp-standby-screen {
-  position: fixed;
-  inset: 0;
-  background: #02040a;
-  color: #cbd5e1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 20px;
-  z-index: 10001;
-}
-.xp-led-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #f59e0b;
-  box-shadow: 0 0 10px #f59e0b;
-  animation: xp-led-pulse 1.8s ease-in-out infinite;
-}
-@keyframes xp-led-pulse {
-  0%, 100% { opacity: 0.35; }
-  50% { opacity: 1; }
-}
-
 /* BSOD Easter Egg */
 .xp-bsod {
   position: fixed;

@@ -79,24 +79,31 @@ export const ShutDownDialog: React.FC<ShutDownDialogProps> = ({
 
 export const StandByScreen: React.FC<{ onWake: () => void }> = ({ onWake }) => {
   useEffect(() => {
-    const wake = () => onWake();
-    const t = window.setTimeout(() => {
-      window.addEventListener('keydown', wake);
-      window.addEventListener('mousedown', wake);
-    }, 500);
-    return () => {
-      clearTimeout(t);
-      window.removeEventListener('keydown', wake);
-      window.removeEventListener('mousedown', wake);
+    const wake = (event: KeyboardEvent) => {
+      if (event.repeat || event.ctrlKey || event.altKey || event.metaKey) return;
+      event.preventDefault();
+      event.stopPropagation();
+      onWake();
     };
+    window.addEventListener('keydown', wake, true);
+    return () => window.removeEventListener('keydown', wake, true);
   }, [onWake]);
 
   return (
-    <div className="xp-standby-screen">
-      <div className="xp-led-dot" />
-      <div style={{ fontSize: 14, color: '#94a3b8', letterSpacing: 0.6 }}>System is in Stand By mode</div>
-      <div style={{ fontSize: 11, color: '#64748b' }}>Click anywhere or press any key to resume</div>
-    </div>
+    <button type="button" autoFocus className="xp-standby-screen" onClick={onWake}
+      aria-label={PORTFOLIO.osLabel + ' is in Stand By. Resume desktop'}>
+      <span className="xp-standby-mark">
+        <WindowsLogo />
+        <span className="xp-standby-label">
+          <img src="/xp/icons/xp-standby.png" width="32" height="32" alt="" draggable={false} />
+          Stand By
+        </span>
+      </span>
+      <span className="xp-power-prompt" aria-hidden="true">
+        <span>Press any key or click to resume</span>
+        <span>Tap anywhere to resume</span>
+      </span>
+    </button>
   );
 };
 
