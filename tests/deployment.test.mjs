@@ -6,6 +6,26 @@ import { runnerImport } from 'vite';
 import { localTracks, musicTracks } from '../src/lib/playlist.ts';
 
 const routes = {};
+test('XP boot warms desktop images once and defers project thumbnails until login', async t => {
+  const { module: images } = await runnerImport('./src/lib/desktopImages.ts');
+  const requests = [];
+  const originalImage = globalThis.Image;
+  t.after(() => { globalThis.Image = originalImage; });
+  globalThis.Image = class {
+    async decode() { requests.push(this.src); }
+  };
+  images.warmDesktopImages('bliss', ['calculator']);
+  assert.ok(requests.includes('/xp/wallpapers/bliss.jpg'));
+  assert.ok(requests.includes('/xp/icons/calc-xp.svg'));
+  assert.ok(requests.includes('/xp/icons/about.svg'));
+  assert.ok(requests.every(path => !path.startsWith('/projects/')));
+  images.warmDesktopImages('bliss', ['calculator']);
+  images.warmMenuImages();
+  assert.ok(requests.some(path => path.endsWith('/hero.webp')));
+  assert.equal(new Set(requests).size, requests.length);
+  for (const path of requests) assert.ok(existsSync('public' + path), path);
+});
+
 for (const name of ['browse', 'chat', 'contact', 'search', 'yt-search']) {
   routes[name] = (await runnerImport('./api/' + name + '.ts')).module.default;
 }

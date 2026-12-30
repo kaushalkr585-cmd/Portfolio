@@ -39,7 +39,7 @@ function publicAssets(baseUrl?: string): Plugin {
         recursive: true,
         filter(source) {
           const path = '/' + relative(root, source).split(sep).join('/');
-          if (path === '/xp/avatar.png') return false;
+          if (path === '/xp/avatar.png' || path === '/xp/avatar.webp') return false;
           if (path.startsWith('/xp/music/') && path.endsWith('.mp3')) return files.has(path);
           return true;
         },

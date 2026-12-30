@@ -3,6 +3,7 @@ import { BUDDIES } from './data/buddies';
 import { APP_REGISTRY, INITIAL_DESKTOP_ICONS } from './data/apps';
 import { INITIAL_RECYCLE_ITEMS, PORTFOLIO } from './data/portfolio';
 import { getWallpaperById } from './data/wallpapers';
+import { warmDesktopImages, warmMenuImages } from './lib/desktopImages';
 import { musicEngine } from './lib/music';
 import { xpSound } from './lib/sound';
 import type {
@@ -127,6 +128,11 @@ export default function App() {
     const pins = Array.isArray(saved) ? saved : [...(Array.isArray(legacy) ? legacy : []), ...DEFAULT_PINNED];
     return [...new Set(pins)].filter(id => Object.hasOwn(APP_REGISTRY, id));
   });
+  useEffect(() => {
+    if (power === 'boot') warmDesktopImages(settings.wallpaperId, pinnedAppIds);
+    if (power === 'login') warmMenuImages();
+  }, [power, settings.wallpaperId, pinnedAppIds]);
+
   const [selectedIconIds, setSelectedIconIds] = useState<string[]>([]);
   const [windows, setWindows] = useState<WindowInstance[]>([]);
   const [desktopFocused, setDesktopFocused] = useState(false);

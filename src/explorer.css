@@ -96,7 +96,7 @@
 .xp-sticker {
   flex: 0 0 74px;
   height: 74px;
-  background: url('/xp/avatar.webp') right top/200% 200%;
+  background: url('/xp/avatar-512.webp') right top/200% 200%;
 }
 .xp-bio section:nth-of-type(2) .xp-sticker { background-position: right bottom; }
 .xp-bio section:nth-of-type(3) .xp-sticker { background-position: left bottom; }
