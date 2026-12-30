@@ -5,6 +5,7 @@ import { INITIAL_RECYCLE_ITEMS, PORTFOLIO } from './data/portfolio';
 import { getWallpaperById } from './data/wallpapers';
 import { warmDesktopImages, warmMenuImages } from './lib/desktopImages';
 import { ipodEngine, mediaPlayerEngine } from './lib/music';
+import { warmMusic } from './lib/musicCache';
 import { xpSound } from './lib/sound';
 import type {
   AppId,
@@ -147,7 +148,10 @@ export default function App() {
     return [...new Set(pins)].filter(id => Object.hasOwn(APP_REGISTRY, id));
   });
   useEffect(() => {
-    if (power === 'boot') warmDesktopImages(settings.wallpaperId, pinnedAppIds);
+    if (power === 'boot') {
+      warmDesktopImages(settings.wallpaperId, pinnedAppIds);
+      warmMusic();
+    }
     if (power === 'login') warmMenuImages();
   }, [power, settings.wallpaperId, pinnedAppIds]);
 
@@ -284,7 +288,10 @@ export default function App() {
   const openApp = useCallback((appId: AppId, props?: Record<string, unknown>) => {
     const def = APP_REGISTRY[appId];
     if (!def) return;
-    if (appId === 'ipod') ipodEngine.prepare(ipodEngine.state.trackIndex, 'auto', true);
+    if (appId === 'ipod') {
+      ipodEngine.prepare(ipodEngine.state.trackIndex, 'auto', true);
+      warmMusic(true);
+    }
     setStartMenuOpen(false);
     setVolumeOpen(false);
     setCtxMenu(null);

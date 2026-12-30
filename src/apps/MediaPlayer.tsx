@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { MUSIC_TRACKS, mediaPlayerEngine } from '../lib/music';
+import { warmMusic } from '../lib/musicCache';
 import { Visualizer } from '../components/Visualizer';
 import { musicVideos, type VideoPlaylist } from '../data/videos';
 import { useYouTube } from './useYouTube';
@@ -63,6 +64,9 @@ export function MediaPlayer({ systemVolume, initialId }: { systemVolume: number;
     setAudio(snapshot);
     if (snapshot.playing || snapshot.loading) setSource('Music');
   }), []);
+  useEffect(() => {
+    if (!video) warmMusic(true);
+  }, [video]);
   useEffect(() => {
     if (video) {
       mediaPlayerEngine.discardPrepared();

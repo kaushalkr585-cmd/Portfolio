@@ -1,5 +1,6 @@
 import { musicTracks } from './playlist';
 import { playbackContext } from './audioContext';
+import { musicUrl, preparingOpenings } from './musicCache';
 export type { MusicTrack } from './playlist';
 
 export const MUSIC_TRACKS = musicTracks(import.meta.env.VITE_MUSIC_BASE_URL);
@@ -34,6 +35,7 @@ class MusicEngine {
   private listeners = new Set<Listener>();
   private systemLevel = 1;
   private remaining?: number[];
+  private directRetry = new Set<string>();
 
   state: MusicState = {
     trackIndex: 0,
@@ -65,7 +67,8 @@ class MusicEngine {
     const audio = new Audio();
     audio.preload = preload;
     audio.crossOrigin = 'anonymous';
-    audio.src = MUSIC_TRACKS[index].audioUrl;
+    const url = MUSIC_TRACKS[index].audioUrl;
+    audio.src = this.directRetry.has(url) ? url : musicUrl(url);
     return audio;
   }
 
@@ -79,8 +82,11 @@ class MusicEngine {
       if (preload === 'auto' && this.prepared.audio.preload !== 'auto') this.prepared.audio.preload = 'auto';
       return;
     }
-    this.discardPrepared();
-    this.prepared = { index, audio: this.createAudio(index, preload) };
+    // A metadata probe would open a second stream for a track in the shared preload.
+    if (preload !== 'metadata' || !preparingOpenings()) {
+      this.discardPrepared();
+      this.prepared = { index, audio: this.createAudio(index, preload) };
+    }
     if (!loadCover) return;
     const cover = new Image();
     cover.fetchPriority = 'low';
@@ -162,6 +168,8 @@ class MusicEngine {
         this.advance(true);
       }, { signal });
       audio.addEventListener('error', () => {
+        // Bypass the worker on retry if the host failed to serve the continuation.
+        this.directRetry.add(url);
         this.state.loading = false;
         this.state.playing = false;
         this.state.error = 'Unable to play this track. Press Play to retry.';

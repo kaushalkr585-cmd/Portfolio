@@ -17,6 +17,12 @@ Copy the relevant values from your private `.env.local` to the project's environ
 
 Only the music URL belongs in client configuration. Keep API keys and storage credentials out of all `VITE_` variables. Set provider spending limits and request limits for public chat, contact, search and browsing endpoints before wider sharing.
 
+## Music on Vercel
+
+With local MP3s, the production build removes leading ID3 tags from the deployed copies. It also bundles the first 128 KiB of each song into two versioned files. Boot prepares the first two songs (256 KiB). Opening iPod or the Music tab prepares the rest (about 2.4 MiB for 19 songs). The original tracks in `public/xp/music/` stay intact.
+
+Use `npm run build` and `npm run preview` to test this on localhost. On HTTPS or localhost, `/music-sw.js` serves cached openings to both players and streams the remaining bytes. A request for a cached song starting at zero should fetch the remaining MP3 from byte 131072. Check that playback continues beyond the opening and that seeking still works. The development server, external music storage, Data Saver and browsers without service workers use regular playback.
+
 ## Move music to Cloudflare R2
 
 1. Run `npm run media:prepare` with Node 22.18 or newer. This copies the playlist into `r2-upload/` locally. The original files stay in `public/xp/music/`. The staging folder is excluded from Git and Vercel uploads.
