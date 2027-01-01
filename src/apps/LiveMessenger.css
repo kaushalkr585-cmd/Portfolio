@@ -104,7 +104,7 @@
 @container (max-width:480px) {
   .msn-main aside { width:78px; padding-left:5px; }
   .msn-main .msn-frame { padding:4px; }
-  .msn-main .msn-frame > * { width:54px!important; height:54px!important; }
+  .msn-main .msn-frame > * { width:64px!important; height:64px!important; }
   .msn-time { font-size:10px; }
   .msn-actions { gap:1px!important; }
   .msn-options button { padding:2px 4px; }

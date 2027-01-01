@@ -6,7 +6,7 @@ import { type BellChatMsg } from '../lib/bellChat';
 import { xpSound } from '../lib/sound';
 import type { AppId } from '../types/os';
 import { UserAvatarSvg } from '../components/XpFlag';
-import { BellCatAvatar } from '../components/BellCatAvatar';
+import { BellPetControls, BellPicture } from '../components/BellPetControls';
 
 import { BUDDIES } from '../data/buddies';
 import './LiveMessenger.css';
@@ -141,6 +141,7 @@ export const LiveMessengerChat: React.FC<{
   const handleNudge = () => {
     xpSound.play('exclamation', 0.85);
     onNudge();
+    if (isBell && !blocked.bot) bell.nudge();
     pushMsg(activeId, { sender: 'System', role: 'system', text: 'You have just sent a Nudge.' });
     if (activeId === 'designer' && !blocked[activeId]) {
       window.setTimeout(() => pushMsg('designer', { sender: 'Jordan Lee', role: 'assistant', text: "Whoa! Almost spilled my coffee! I'm still AFK though 😅" }), 550);
@@ -182,6 +183,7 @@ export const LiveMessengerChat: React.FC<{
         <button disabled title="More actions"><img src="/xp/icons/window.png" alt="More actions" /></button>
       </div>
     </header>
+    {isBell && <BellPetControls bell={bell} disabled={blocked.bot} />}
     <div className="msn-main">
       <div className="msn-left">
         <div className="msn-history">
@@ -221,7 +223,7 @@ export const LiveMessengerChat: React.FC<{
         <div className="msn-time">{isBell ? formatWlmTimestamp(bell.received) : lastReceived}</div>
       </div>
       {showSidebar && <aside>
-        <div><div className="msn-frame">{isBell ? <BellCatAvatar size={96} typing={typing}/> : <UserAvatarSvg size={96} variant="guest"/>}</div>
+        <div><div className="msn-frame">{isBell ? <BellPicture bell={bell} size={96} disabled={blocked.bot}/> : <UserAvatarSvg size={96} variant="guest"/>}</div>
           <div className="msn-photo-caption"><img src="/xp/icons/camera.png" alt="" />▾</div></div>
         <div><div className="msn-frame"><UserAvatarSvg size={96}/></div><div className="msn-photo-caption">▾</div></div>
       </aside>}

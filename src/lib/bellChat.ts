@@ -7,6 +7,7 @@ export interface BellChatMsg {
   sender: string;
   role: 'assistant' | 'user' | 'system';
   text: string;
+  local?: boolean;
 }
 
 

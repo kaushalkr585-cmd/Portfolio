@@ -1,0 +1,48 @@
+.bell-cat { display:block; image-rendering:pixelated; }
+.bell-blink { opacity:0; }
+.bell-eyes { animation:bellBlink 4.3s steps(1) infinite; }
+.bell-blink { animation:bellClose 4.3s steps(1) infinite; }
+.bell-tail { transform-origin:24px 27px; animation:bellSwish 2s steps(3) infinite; }
+.bell-cat--idle .bell-ear { transform-origin:9px 11px; animation:bellFlick 5.1s steps(2) infinite; }
+.bell-cat--idle .bell-face { animation:bellBreathe 3.8s steps(1) infinite; }
+.bell-glint, .bell-mark { animation:bellShimmer 1.8s steps(3) infinite; }
+.bell-cat--eating .bell-face { animation:bellNibble .86s steps(3) 3; }
+.bell-cat--eating .bell-kibble { animation:bellFinish 2.5s steps(3) forwards; }
+.bell-cat--happy .bell-face { animation:bellPurr .8s steps(2) infinite; }
+.bell-cat--loved .bell-face { animation:bellNuzzle 1.4s steps(3) infinite; transform-origin:16px 21px; }
+.bell-heart { animation:bellLove 1.4s steps(5) infinite; }
+.bell-heart.side { animation-delay:-.7s; }
+.bell-cat--playful .bell-tail { animation-duration:.65s; }
+.bell-cat--playful .bell-face { animation:bellWatch 1.25s steps(2) infinite; }
+.bell-cat--playful .bell-paw-l { animation:bellBat 1.25s steps(3) infinite; }
+.bell-ball { animation:bellRoll 1.25s steps(3) infinite; transform-origin:4px 27px; }
+.bell-cat--sleepy .bell-face { animation:bellBreathe 3s steps(1) infinite; }
+.bell-cat--sleepy .bell-tail { animation:none; transform:rotate(43deg); }
+.bell-cat--sleepy .bell-torso { transform:translateY(1px); }
+.bell-zzz { animation:bellLove 2.3s steps(4) infinite; }
+.bell-cat--curious .bell-face { transform-origin:16px 21px; animation:bellTilt 2s steps(3) infinite; }
+.bell-cat--hungry .bell-face { animation:bellPurr 1.6s steps(2) infinite; }
+.bell-cat--surprised .bell-face { animation:bellJump .6s steps(3); }
+.bell-cat--typing .bell-paw-l, .bell-cat--typing .bell-paw-r { animation:bellTap .32s steps(1) infinite; }
+.bell-cat--typing .bell-paw-r { animation-delay:-.16s; }
+.bell-dot { animation:bellShimmer .9s steps(2) infinite; }
+@keyframes bellBlink { 0%,95% { opacity:1; } 96%,99% { opacity:0; } }
+@keyframes bellClose { 0%,95% { opacity:0; } 96%,99% { opacity:1; } }
+@keyframes bellFlick { 0%,80%,90%,100% { transform:rotate(0); } 85%,93% { transform:rotate(-15deg); } }
+@keyframes bellSwish { 0%,100% { transform:rotate(6deg); } 50% { transform:rotate(-18deg); } }
+@keyframes bellBreathe { 50%,85% { transform:translateY(1px); } 86% { transform:none; } }
+@keyframes bellPurr { 50% { transform:translateY(-1px); } }
+@keyframes bellShimmer { 50% { opacity:.3; } }
+@keyframes bellNibble { 30%,55% { transform:translateY(5px); } 75% { transform:translateY(2px); } }
+@keyframes bellFinish { to { transform:translateY(3px); } }
+@keyframes bellNuzzle { 30%,45% { transform:translate(-1px,-1px) rotate(-8deg); } 75% { transform:translateX(1px) rotate(5deg); } }
+@keyframes bellLove { 0% { transform:translateY(3px); opacity:0; } 30%,75% { opacity:1; } 100% { transform:translateY(-2px); opacity:0; } }
+@keyframes bellWatch { 22%,58% { transform:translate(-2px,1px); } }
+@keyframes bellBat { 0%,100% { transform:translate(-2px,0); } 14%,45% { transform:translate(-4px,-2px); } 72% { transform:none; } }
+@keyframes bellRoll { 0%,100% { transform:translate(3px,0); } 25% { transform:translate(1px,-5px) rotate(-50deg); } 50% { transform:translate(0,0) rotate(-90deg); } 70% { transform:translate(1px,-2px) rotate(-55deg); } }
+@keyframes bellTilt { 18%,72% { transform:rotate(9deg); } }
+@keyframes bellJump { 24%,45% { transform:translateY(-3px); } 70% { transform:translateY(1px); } }
+@keyframes bellTap { 50% { transform:translateY(-2px); } }
+@media (prefers-reduced-motion:reduce) {
+  .bell-cat * { animation:none !important; }
+}

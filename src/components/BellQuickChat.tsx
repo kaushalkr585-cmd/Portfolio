@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { BellCatAvatar } from './BellCatAvatar';
+import { BellPetControls, BellPicture } from './BellPetControls';
 import type { BellConversation } from '../lib/useBellConversation';
 
 interface BellQuickChatProps {
@@ -74,7 +74,7 @@ export const BellQuickChat: React.FC<BellQuickChatProps> = ({
 
       <div className="xp-bell-quick-identity">
         <div style={{ border: '1px solid #8ab4d0', borderRadius: 4, overflow: 'hidden', background: '#fff', padding: 1, flexShrink: 0 }}>
-          <BellCatAvatar size={42} typing={typing} />
+          <BellPicture size={64} bell={bell} />
         </div>
         <div style={{ minWidth: 0, lineHeight: 1.28 }}>
           <div style={{ fontWeight: 700, fontSize: 12, color: '#0b3c6e' }}>
@@ -85,6 +85,8 @@ export const BellQuickChat: React.FC<BellQuickChatProps> = ({
           </div>
         </div>
       </div>
+
+      <BellPetControls bell={bell} />
 
       <div className="xp-bell-quick-log" aria-live="polite">
         {messages.map((m, idx) => (
