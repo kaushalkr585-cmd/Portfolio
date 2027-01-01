@@ -90,25 +90,25 @@ export const PORTFOLIO = {
     ],
     projects: [
       {
-        name: 'Ragvion - Multi-Tenant RAG Platform',
+        name: 'Ragvion – Multi-Tenant RAG Platform',
         tech: 'Python, FastAPI, LangGraph, Qdrant, BM25, Groq, PostgreSQL, Docker',
         liveUrl: 'https://www.ragvion.in',
         repoUrl: 'https://github.com/kaushalkr585-cmd',
         bullets: [
-          'Built a multi-tenant RAG platform with JWT/Google OAuth2, workspace isolation, Google Drive, GitHub, Notion, and web crawling integrations; supported 6 document formats and 4 chunking strategies.',
+          'Developed a multi-tenant RAG platform with JWT/Google OAuth2 authentication, workspace isolation, Google Drive sync, and document ingestion across 6 formats and 4 chunking strategies.',
           'Combined dense retrieval, BM25, reciprocal rank fusion, and cross-encoder reranking, increasing context recall from 81.7% to 95.0% on a 30-sample evaluation.',
           'Implemented a 10-node LangGraph workflow with SSE streaming, query transformation, relevance gating, grounded generation, inline citations, and prompt-injection defenses.',
           'Added asynchronous RAGAS evaluation and trace-based observability across 4 retrieval strategies and 5 metrics; reached a 90.0% evaluation pass rate (0.952 score) with 175 passing Pytest checks.',
         ],
       },
       {
-        name: 'Nexarion - Multi-Agent Code Review Platform',
+        name: 'Nexarion – Multi-Agent Code Review Platform',
         tech: 'Python, FastAPI, React, TypeScript, NVIDIA Nemotron, PostgreSQL',
         liveUrl: 'https://nexarion-4yio.onrender.com/',
         repoUrl: 'https://github.com/kaushalkr585-cmd',
         bullets: [
           'Designed a centralized orchestration engine coordinating seven specialized agents for security, code quality, performance, documentation, and test analysis.',
-          'Tested the GitHub-integrated pipeline on 7 PRs; manually confirmed 18 of 22 findings as valid in one PR review.',
+          'Tested the GitHub-integrated pipeline on 7 PRs; three 1.1K-line PR reviews averaged 19 findings in 150 seconds.',
           'Introduced diff-aware analysis with changed-line mapping, AST-based semantic caching, duplicate suppression, and severity prioritization to focus reviews on actionable findings.',
           'Built parallel dispatch with FastAPI APIs and PostgreSQL persistence so independent agent analyses run concurrently and findings remain available for follow-up.',
         ],
@@ -121,7 +121,7 @@ export const PORTFOLIO = {
         location: 'Vizag, India',
         period: 'May 2025 – June 2025',
         bullets: [
-          'Analyzed monthly raw material consumption across 4 MySQL tables using joins, filters, and aggregations; delivered a final inventory analysis report with charts, graphs, and observations.',
+          'Analyzed industrial plant datasets using SQL joins, filters, and aggregations to validate and deliver operational throughput reports.',
         ],
       },
       {

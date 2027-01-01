@@ -19,9 +19,12 @@ test('Windows sounds preload once, overlap on repeated clicks and retry after a 
   }
   class Output {
     state = 'running';
-    createGain() { return { gain: {}, connect() {} }; }
+    currentTime = 1;
+    createGain() { return { gain: { setTargetAtTime(v) { this.value = v; } }, connect() {} }; }
     createBufferSource() {
       return {
+        playbackRate: {},
+        stop() { this.stopped = true; },
         connect(node) { this.level = node.gain; return node; },
         start() { played.push(this); },
       };
@@ -52,4 +55,31 @@ test('Windows sounds preload once, overlap on repeated clicks and retry after a 
   assert.equal(await xpSound.play('start'), false);
   assert.equal(played.length, 4);
   assert.equal(requests.length, 5);
+
+  // Bell has a single reaction channel independent of Windows sound effects.
+  xpSound.prepare('bell');
+  assert.equal(requests.length, 5);
+  xpSound.setVolume(50, false);
+  xpSound.prepare('bell');
+  xpSound.prepare('bell');
+  assert.equal(requests.length, 10);
+  const first = xpSound.play('bell-meow');
+  const latest = xpSound.play('bell-purr', 0.5, 0.82);
+  assert.equal(await first, false);
+  assert.equal(await latest, true);
+  const purr = played.at(-1);
+  assert.equal(purr.playbackRate.value, 0.82);
+  assert.equal(purr.level.value, 0.25);
+  xpSound.setVolume(20, false);
+  assert.equal(purr.level.value, 0.1);
+  await xpSound.play('start');
+  assert.equal(purr.stopped, undefined);
+  await xpSound.play('bell-chirp');
+  assert.equal(purr.stopped, true);
+  purr.onended();
+  const chirp = played.at(-1);
+  xpSound.setVolume(20, true);
+  assert.equal(chirp.stopped, true);
+  assert.equal(await xpSound.play('bell-mew'), false);
+  assert.equal(requests.length, 10);
 });

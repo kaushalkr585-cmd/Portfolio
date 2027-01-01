@@ -382,6 +382,12 @@ export default function App() {
   }, [recycleItems.length, setStartMenuOpen, setVolumeOpen, setCtxMenu, setWindows, clearWinTimer]);
 
   const bell = useBellConversation(openApp);
+  const bellVisible = bellQuickOpen || windows.some(w => !w.minimized && !w.closing &&
+    w.appId === 'messenger-chat' && (w.props?.buddyId ?? 'bot') === 'bot');
+  useEffect(() => {
+    if (power === 'desktop' && bellVisible && !settings.muted) xpSound.prepare('bell');
+    else xpSound.stopBell();
+  }, [power, bellVisible, settings.muted, settings.volume]);
   const hasPlayer = windows.some(w => w.appId === 'media-player');
   const hasIpod = windows.some(w => w.appId === 'ipod');
   useEffect(() => {

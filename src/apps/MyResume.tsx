@@ -18,14 +18,10 @@ export const MyResume: React.FC<MyResumeProps> = ({ onOpenApp, onClose }) => {
   const zoomIn = () => setZoom((z) => Math.min(150, z + 15));
   const zoomOut = () => setZoom((z) => Math.max(70, z - 15));
 
-  const linkedin = PORTFOLIO.socials.find((s) => s.label === 'LinkedIn')?.url ?? '#';
-  const github = PORTFOLIO.socials.find((s) => s.label === 'GitHub')?.url ?? '#';
-
   const handleDownload = () => {
     const lines = [
       PORTFOLIO.fullName,
-      `${PORTFOLIO.location} | ${PORTFOLIO.phone} | ${PORTFOLIO.email}`,
-      `LinkedIn: ${linkedin} | GitHub: ${github}`,
+      `${PORTFOLIO.location} | ${PORTFOLIO.email}`,
       '',
       'PROFESSIONAL SUMMARY',
       PORTFOLIO.resume.summary,
@@ -35,7 +31,7 @@ export const MyResume: React.FC<MyResumeProps> = ({ onOpenApp, onClose }) => {
       '',
       'PROJECTS',
       ...PORTFOLIO.resume.projects.flatMap((p) => [
-        `${p.name} (${p.tech})`,
+        `${p.name} (${p.tech})${p.liveUrl ? ` — ${p.liveUrl}` : ''}`,
         ...p.bullets.map((b) => `  • ${b}`),
         '',
       ]),
@@ -45,15 +41,8 @@ export const MyResume: React.FC<MyResumeProps> = ({ onOpenApp, onClose }) => {
         ...e.bullets.map((b) => `  • ${b}`),
         '',
       ]),
-      'EDUCATION',
-      ...PORTFOLIO.resume.education.map((ed) => `${ed.school} — ${ed.degree} (${ed.location} | ${ed.year})`),
-      '',
       'CERTIFICATIONS',
       ...PORTFOLIO.resume.certifications.map((c) => `  • ${c}`),
-      '',
-      'CREATIVE & EXTRACURRICULAR EXPERIENCE',
-      `${PORTFOLIO.resume.creative.title}: ${PORTFOLIO.resume.creative.url}`,
-      ...PORTFOLIO.resume.creative.bullets.map((b) => `  • ${b}`),
     ];
     const blob = new Blob([lines.join('\n')], { type: 'text/plain;charset=utf-8' });
     const a = document.createElement('a');
@@ -164,13 +153,8 @@ export const MyResume: React.FC<MyResumeProps> = ({ onOpenApp, onClose }) => {
               {PORTFOLIO.fullName}
             </h1>
             <div style={{ marginTop: 4 * scale }}>
-              {PORTFOLIO.location} | {PORTFOLIO.phone} |{' '}
+              {PORTFOLIO.location} |{' '}
               <a href={`mailto:${PORTFOLIO.email}`} style={{ color: '#000', textDecoration: 'none' }}>{PORTFOLIO.email}</a>
-            </div>
-            <div style={{ marginTop: 3 * scale }}>
-              <a href={linkedin} target="_blank" rel="noreferrer" style={{ color: '#000', textDecoration: 'underline' }}>LinkedIn</a>
-              {' | '}
-              <a href={github} target="_blank" rel="noreferrer" style={{ color: '#000', textDecoration: 'underline' }}>GitHub</a>
             </div>
           </header>
 
@@ -197,15 +181,11 @@ export const MyResume: React.FC<MyResumeProps> = ({ onOpenApp, onClose }) => {
               <div key={p.name} style={{ marginBottom: 7 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: '2px 8px' }}>
                   <strong>{p.name}</strong>
-                  <span style={{ whiteSpace: 'nowrap' }}>
-                    {p.liveUrl && (
-                      <>
-                        <a href={p.liveUrl} target="_blank" rel="noreferrer" style={{ color: '#000', textDecoration: 'underline' }}>Live Demo</a>
-                        {' | '}
-                      </>
-                    )}
-                    <a href={p.repoUrl} target="_blank" rel="noreferrer" style={{ color: '#000', textDecoration: 'underline' }}>GitHub</a>
-                  </span>
+                  {p.liveUrl && (
+                    <span style={{ whiteSpace: 'nowrap' }}>
+                      <a href={p.liveUrl} target="_blank" rel="noreferrer" style={{ color: '#000', textDecoration: 'none' }}>Live Demo</a>
+                    </span>
+                  )}
                 </div>
                 <div style={{ fontStyle: 'italic', marginBottom: 2 }}>{p.tech}</div>
                 <ul style={{ margin: 0, paddingLeft: 16 }}>
@@ -235,36 +215,11 @@ export const MyResume: React.FC<MyResumeProps> = ({ onOpenApp, onClose }) => {
             ))}
           </section>
 
-          {/* Education */}
-          <section>
-            <h2 style={headingStyle}>Education</h2>
-            {PORTFOLIO.resume.education.map((ed) => (
-              <div key={ed.school}>
-                <strong>{ed.school}</strong>
-                <div>{ed.degree}</div>
-                <div>{ed.location} | {ed.year}</div>
-              </div>
-            ))}
-          </section>
-
           {/* Certifications */}
           <section>
             <h2 style={headingStyle}>Certifications</h2>
             <ul style={{ margin: 0, paddingLeft: 16 }}>
               {PORTFOLIO.resume.certifications.map((c) => <li key={c} style={{ marginBottom: 1 }}>{c}</li>)}
-            </ul>
-          </section>
-
-          {/* Creative & Extracurricular Experience */}
-          <section>
-            <h2 style={headingStyle}>Creative &amp; Extracurricular Experience</h2>
-            <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 2 }}>
-              <a href={PORTFOLIO.resume.creative.url} target="_blank" rel="noreferrer" style={{ color: '#000', textDecoration: 'underline' }}>
-                {PORTFOLIO.resume.creative.title}
-              </a>
-            </div>
-            <ul style={{ margin: 0, paddingLeft: 16 }}>
-              {PORTFOLIO.resume.creative.bullets.map((b) => <li key={b} style={{ marginBottom: 1 }}>{b}</li>)}
             </ul>
           </section>
         </article>

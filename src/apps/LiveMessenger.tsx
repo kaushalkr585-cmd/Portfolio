@@ -139,9 +139,9 @@ export const LiveMessengerChat: React.FC<{
   };
 
   const handleNudge = () => {
-    xpSound.play('exclamation', 0.85);
-    onNudge();
     if (isBell && !blocked.bot) bell.nudge();
+    else xpSound.play('exclamation', 0.85);
+    onNudge();
     pushMsg(activeId, { sender: 'System', role: 'system', text: 'You have just sent a Nudge.' });
     if (activeId === 'designer' && !blocked[activeId]) {
       window.setTimeout(() => pushMsg('designer', { sender: 'Jordan Lee', role: 'assistant', text: "Whoa! Almost spilled my coffee! I'm still AFK though 😅" }), 550);

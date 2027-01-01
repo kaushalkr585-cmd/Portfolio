@@ -35,12 +35,25 @@ export function useBellConversation(openApp: (id: AppId, props?: Record<string, 
     if (message.role === 'assistant') setReceived(new Date());
   }
 
+  function reactToCare(mood: BellMood) {
+    setReaction({ mood });
+    switch (mood) {
+      case 'eating': return void xpSound.play('bell-nibble', 0.48);
+      case 'loved': return void xpSound.play('bell-purr', 0.58);
+      case 'sleepy': return void xpSound.play('bell-purr', 0.35, 0.82);
+      case 'playful': return void xpSound.play('bell-chirp', 0.35, 1.12);
+      case 'surprised': return void xpSound.play('bell-meow', 0.31, 1.08);
+      case 'hungry': return void xpSound.play('bell-meow', 0.3, 0.94);
+      case 'curious': return void xpSound.play('bell-mew', 0.38);
+      case 'happy': return void xpSound.play('bell-chirp', 0.3);
+    }
+  }
+
   function interact(action: CareAction) {
     const result = careForBell(needs, action);
     setNeeds(result.needs);
-    setReaction({ mood: result.mood });
+    reactToCare(result.mood);
     append({ sender: 'Bell', role: 'assistant', text: result.text, local: true });
-    xpSound.play(action === 'play' ? 'ding' : 'notify', 0.28);
   }
 
   async function send(blocked = false) {
@@ -54,7 +67,7 @@ export function useBellConversation(openApp: (id: AppId, props?: Record<string, 
     if (blocked) return;
     if (action) return interact(action);
     if (smallTalk) {
-      setReaction({ mood: smallTalk.mood });
+      reactToCare(smallTalk.mood);
       append({ sender: 'Bell', role: 'assistant', text: smallTalk.text, local: true });
       return;
     }
@@ -73,5 +86,5 @@ export function useBellConversation(openApp: (id: AppId, props?: Record<string, 
 
   const pet = { ...needs, mood, moodLabel: moodLabels[mood], typing: typing && !reaction };
   return { messages, draft, setDraft, typing, send, append, received, pet, interact,
-    nudge: () => setReaction({ mood: 'surprised' }), clear: () => setMessages([]) };
+    nudge: () => reactToCare('surprised'), clear: () => setMessages([]) };
 }
