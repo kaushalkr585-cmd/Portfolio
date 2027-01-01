@@ -81,6 +81,15 @@ test('Bell uses the server prompt and model with a parsed Vercel body', async t 
   assert.equal(sent.messages[1].content, 'Hello');
 });
 
+test('Bell spells Kaushal correctly in generated replies and preserves possessives', async t => {
+  t.mock.method(globalThis, 'fetch', async () => Response.json({
+    choices: [{ message: { role: 'assistant', content: "I'm Bell, Kaushan's cat. Kaushan Kumar built this. See Kaushan’s projects." } }],
+  }));
+  const res = await call('chat', { method: 'POST', env: { GROQ_API_KEY: 'mock' },
+    body: { messages: [{ role: 'user', content: 'Who are you?' }] } });
+  assert.equal(res.data.choices[0].message.content, "I'm Bell, Kaushal's cat. Kaushal Kumar built this. See Kaushal’s projects.");
+});
+
 test('contact accepts streamed Vite JSON, escapes HTML and fixes the recipient', async t => {
   const outgoing = t.mock.method(globalThis, 'fetch', async () => Response.json({ id: 'test' }));
   const raw = JSON.stringify({ name: '<me>', email: 'from@example.org', message: 'Hi', to: 'other@example.org' });

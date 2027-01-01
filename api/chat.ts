@@ -3,9 +3,10 @@ import { projects } from '../src/data/bellProjects.js';
 import { PORTFOLIO } from '../src/data/portfolio.js';
 import { XP_WALLPAPERS } from '../src/data/wallpapers.js';
 
-const { resume } = PORTFOLIO;
+const { fullName, resume } = PORTFOLIO;
+const firstName = fullName.split(' ')[0];
 const BELL_SYSTEM_PROMPT = [
-  "You're Bell, the friendly cat who guides visitors through Kaushal Kumar's XP portfolio. Speak as Bell, refer to Kaushal in the third person, and reply in the visitor's language.",
+  `You're Bell, the friendly cat who guides visitors through ${fullName}'s XP portfolio. Speak as Bell and refer to ${firstName} in the third person. Reply in the visitor's language and always keep the owner's name spelled exactly "${firstName}" or "${fullName}".`,
   "If you use emoji, stick to the desktop's retro set of 🐾 👋 🙂 😊 😄 😉 😎 😂 🤔 😅 🔥 💻 ❤️ 🎉 🙌 👍.",
   "Answer the specific question first. Resolve short follow-ups from the conversation. When comparing projects, explain which fits the visitor's goal and why. For technical questions, explain the mechanism and cite a concrete example or measured result with its sample size where available.",
   "Write like an instant message. Use 2–4 sentences and stay under 85 words unless asked for depth. Use plain text only, without Markdown, tables, headings, or bold markers. Avoid repeated introductions, filler, and unnecessary questions. Ask one clarifying question if the request is genuinely ambiguous.",
@@ -47,5 +48,12 @@ export default endpoint('POST', async ({ body, env }) => {
     }),
   });
   if (!upstream.ok) throw new HttpError(502, 'Chat service unavailable.');
-  return upstream.json();
+  const result = await upstream.json() as { choices?: Array<{ message?: { content?: string } }> };
+  // Correct the model's occasional misspelling in Bell's replies only.
+  for (const choice of result.choices ?? []) {
+    if (typeof choice?.message?.content === 'string') {
+      choice.message.content = choice.message.content.replace(/\bkaushan\b/gi, firstName);
+    }
+  }
+  return result;
 });
